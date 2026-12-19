@@ -33,11 +33,11 @@ export default async function PostPage({ params }: { params: Promise<{ lang: str
       <Link href={`/${lang}/blog`} className="text-sm text-accent hover:underline">
         {dict.blog.back}
       </Link>
-      <p className="mt-6 text-sm text-ink/60">{post.date}</p>
-      <h1 className="font-display text-4xl font-semibold leading-tight">{t(post.heading, lang)}</h1>
+      <p className="mt-6 text-sm text-muted">{post.date}</p>
+      <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl leading-tight">{t(post.heading, lang)}</h1>
       {post.cover && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.cover} alt="" className="mt-6 w-full rounded-xl" />
+        <img src={post.cover} alt="" className="mt-6 w-full rounded-2xl border border-line" />
       )}
       <MarkdocContent node={node} />
     </article>

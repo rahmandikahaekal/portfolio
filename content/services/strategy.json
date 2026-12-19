@@ -1,0 +1,4 @@
+{ "order": 3, "icon": "strategy",
+  "name": { "en": "Product & Content Strategy", "id": "Strategi Produk & Konten" },
+  "description": { "en": "Turning an idea into a clear plan for pages, videos, and what to measure.", "id": "Mengubah ide jadi rencana jelas untuk halaman, video, dan apa yang diukur." },
+  "points": { "en": "Content planning\nLanding page structure\nMeasuring results", "id": "Perencanaan konten\nStruktur landing page\nMengukur hasil" } }

@@ -35,7 +35,10 @@ export default config({
       format: { data: 'json' },
       schema: {
         name: fields.text({ label: 'Nama' }),
-        role: bi.text('Peran / Jabatan'),
+        role: bi.text('Peran / Jabatan (tampil berwarna di judul hero)'),
+        location: fields.text({ label: 'Lokasi (mis. Jakarta)' }),
+        badge: bi.text('Badge status (mis. Terbuka untuk freelance)'),
+        showBadge: fields.checkbox({ label: 'Tampilkan badge status', defaultValue: true }),
         tagline: bi.text('Tagline (hero)', { multiline: true }),
         about: bi.text('Tentang saya', { multiline: true }),
         photo: fields.image({
@@ -83,7 +86,7 @@ export default config({
     projects: collection({
       label: 'Proyek',
       slugField: 'title',
-      path: 'content/projects/*',
+      path: 'content/projects/*/',
       format: { data: 'json' },
       schema: {
         title: fields.slug({ name: { label: 'Judul (internal / slug)' } }),
@@ -108,7 +111,49 @@ export default config({
           itemLabel: (p) => p.value,
         }),
         featured: fields.checkbox({ label: 'Tampilkan di beranda', defaultValue: false }),
-        date: fields.date({ label: 'Tanggal' }),
+        client: fields.text({ label: 'Klien / tempat (opsional)' }),
+        period: fields.text({ label: 'Periode (mis. 2024–sekarang)' }),
+        date: fields.date({ label: 'Tanggal (untuk urutan)' }),
+        body: bi.doc('Studi kasus (masalah, yang dikerjakan, hasil)'),
+      },
+    }),
+
+    experience: collection({
+      label: 'Pengalaman',
+      slugField: 'title',
+      path: 'content/experience/*',
+      format: { data: 'json' },
+      schema: {
+        title: fields.slug({ name: { label: 'Judul (internal)' } }),
+        period: fields.text({ label: 'Periode (mis. Jan 2025–sekarang)' }),
+        order: fields.integer({ label: 'Urutan (kecil = paling atas)', defaultValue: 1 }),
+        company: fields.text({ label: 'Perusahaan / klien' }),
+        role: bi.text('Peran'),
+        summary: bi.text('Ringkasan', { multiline: true }),
+      },
+    }),
+
+    services: collection({
+      label: 'Layanan',
+      slugField: 'title',
+      path: 'content/services/*',
+      format: { data: 'json' },
+      schema: {
+        title: fields.slug({ name: { label: 'Judul (internal)' } }),
+        order: fields.integer({ label: 'Urutan', defaultValue: 1 }),
+        icon: fields.select({
+          label: 'Ikon',
+          options: [
+            { label: 'Kode', value: 'code' },
+            { label: 'Video', value: 'video' },
+            { label: 'Desain', value: 'design' },
+            { label: 'Strategi', value: 'strategy' },
+          ],
+          defaultValue: 'code',
+        }),
+        name: bi.text('Nama layanan'),
+        description: bi.text('Deskripsi singkat', { multiline: true }),
+        points: bi.text('Poin-poin (satu per baris)', { multiline: true }),
       },
     }),
 
@@ -128,6 +173,8 @@ export default config({
           directory: 'public/images/posts',
           publicPath: '/images/posts/',
         }),
+        category: fields.text({ label: 'Kategori (mis. Web, Video)' }),
+        readTime: fields.integer({ label: 'Menit baca', defaultValue: 5 }),
         body: bi.doc('Isi artikel'),
       },
     }),

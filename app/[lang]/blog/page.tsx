@@ -11,16 +11,16 @@ export default async function BlogPage({ params }: { params: Promise<{ lang: str
 
   return (
     <div className="py-14">
-      <h1 className="font-display text-4xl font-semibold">{dict.blog.title}</h1>
-      {posts.length === 0 && <p className="mt-6 text-ink/60">{dict.blog.empty}</p>}
-      <ul className="mt-8 divide-y divide-ink/10">
+      <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl">{dict.blog.title}</h1>
+      {posts.length === 0 && <p className="mt-6 text-muted">{dict.blog.empty}</p>}
+      <ul className="mt-8 divide-y divide-line">
         {posts.map((p) => (
           <li key={p.slug} className="py-6">
-            <p className="text-sm text-ink/60">{p.date}</p>
-            <Link href={`/${lang}/blog/${p.slug}`} className="font-display text-2xl hover:text-accent">
+            <p className="text-sm text-muted">{p.date}</p>
+            <Link href={`/${lang}/blog/${p.slug}`} className="text-2xl font-bold tracking-tight hover:text-accent">
               {t(p.heading, lang)}
             </Link>
-            <p className="mt-2 max-w-2xl text-ink/80">{t(p.excerpt, lang)}</p>
+            <p className="mt-2 max-w-2xl text-muted">{t(p.excerpt, lang)}</p>
           </li>
         ))}
       </ul>
