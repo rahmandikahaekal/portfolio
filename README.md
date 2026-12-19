@@ -15,6 +15,9 @@ Mode lokal: dashboard menyimpan perubahan langsung ke folder `content/`. Lalu `g
 - **Proyek** — kategori Developer / Video, gambar, link, tag; centang "Tampilkan di beranda"
 - **Blog** — tiap artikel punya isi EN dan ID; centang "Terbitkan" agar tampil. Jika terjemahan ID kosong, halaman ID menampilkan versi English.
 
+## Deploy
+Situs di-host di Netlify (project `rahmandika-portfolio`) dan terhubung ke branch `main`: setiap push, termasuk commit dari dashboard `/keystatic`, otomatis membangun dan men-deploy ulang.
+
 ## Dashboard di produksi (edit dari browser, tanpa laptop)
 1. Deploy ke Vercel (import repo ini).
 2. Set env var `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`.
