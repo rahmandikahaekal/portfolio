@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #0b1020;
+  --color-paper: #f7f6f2;
+  --color-accent: #0f766e;
+  --color-accent-soft: #ccfbf1;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: ui-serif, Georgia, 'Times New Roman', serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+
+.prose-md h2 { font-family: var(--font-display); font-size: 1.6rem; margin: 2rem 0 .75rem; }
+.prose-md h3 { font-size: 1.2rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
+.prose-md p { margin: 1rem 0; line-height: 1.8; }
+.prose-md ul { list-style: disc; padding-left: 1.5rem; margin: 1rem 0; }
+.prose-md ol { list-style: decimal; padding-left: 1.5rem; margin: 1rem 0; }
+.prose-md a { color: var(--color-accent); text-decoration: underline; }
+.prose-md blockquote { border-left: 3px solid var(--color-accent); padding-left: 1rem; color: #475569; margin: 1rem 0; }
+.prose-md code { background: #e7e5de; padding: .1rem .35rem; border-radius: 4px; font-size: .9em; }
+.prose-md pre { background: #0b1020; color: #e2e8f0; padding: 1rem; border-radius: 8px; overflow-x: auto; margin: 1rem 0; }
+.prose-md pre code { background: transparent; padding: 0; }
+.prose-md img { max-width: 100%; border-radius: 8px; margin: 1rem 0; }

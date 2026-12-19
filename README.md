@@ -1,0 +1,24 @@
+# Portfolio — Developer & Video
+
+Next.js 16 + Tailwind 4 + Keystatic. Dua bahasa (English default, Bahasa Indonesia) dengan dropdown pemilih bahasa.
+
+## Menjalankan lokal
+```bash
+npm install
+npm run dev        # situs: http://localhost:3000  | dashboard: http://localhost:3000/keystatic
+```
+Mode lokal: dashboard menyimpan perubahan langsung ke folder `content/`. Lalu `git commit` + `git push`.
+
+## Mengelola konten (dashboard `/keystatic`)
+- **Profil** — nama, peran, tagline, tentang, foto, email, sosial media (EN + ID)
+- **Skills** — kelompok Developer / Video, level 1–5
+- **Proyek** — kategori Developer / Video, gambar, link, tag; centang "Tampilkan di beranda"
+- **Blog** — tiap artikel punya isi EN dan ID; centang "Terbitkan" agar tampil. Jika terjemahan ID kosong, halaman ID menampilkan versi English.
+
+## Dashboard di produksi (edit dari browser, tanpa laptop)
+1. Deploy ke Vercel (import repo ini).
+2. Set env var `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`.
+3. Jalankan lokal sekali dengan env var itu, buka `/keystatic`, lalu ikuti wizard pembuatan GitHub App. Salin env var yang dihasilkan (`KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`) ke Vercel.
+4. Buka `https://domain-anda/keystatic`, login dengan GitHub. Tiap "Save" membuat commit ke repo, Vercel otomatis build ulang.
+
+Hanya akun GitHub dengan akses tulis ke repo yang bisa menyimpan perubahan.

@@ -1,0 +1,16 @@
+{
+  "name": "Rahmandika Haekal",
+  "role": { "en": "Developer & Video Creator", "id": "Developer & Kreator Video" },
+  "tagline": {
+    "en": "I build web products and produce videos that explain them.",
+    "id": "Saya membangun produk web dan membuat video yang menjelaskannya."
+  },
+  "about": {
+    "en": "Replace this text from the dashboard (/keystatic) with your own story.",
+    "id": "Ganti teks ini lewat dashboard (/keystatic) dengan cerita Anda sendiri."
+  },
+  "photo": null,
+  "email": "",
+  "resumeUrl": null,
+  "socials": [{ "label": "GitHub", "url": "https://github.com/rahmandikahaekal" }]
+}
