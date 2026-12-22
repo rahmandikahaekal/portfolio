@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { apps, icon, type AppId } from './data';
+import { Icon } from './icons';
 import { useOS, walls, type Note } from './state';
 
 /* eslint-disable @next/next/no-img-element */
@@ -56,12 +57,18 @@ export function Spotlight({ onDone, closing }: { onDone: () => void; closing: bo
 export function Launcher({ onDone, closing }: { onDone: () => void; closing: boolean }) {
   const all = useResults().filter((r) => r.group === 'Applications');
   const [query, setQuery] = useState('');
+  const shown = all.filter((r) => r.title.toLowerCase().includes(query.toLowerCase()));
   return (
-    <div data-panel onClick={(e) => e.target === e.currentTarget && onDone()} className={`absolute inset-0 top-8 z-[850] bg-black/45 p-8 text-white backdrop-blur-2xl ${closing ? 'fade-out' : 'fade-in'}`}>
-      <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search apps" className="mx-auto block w-56 rounded-lg bg-white/15 px-3 py-1.5 text-sm outline-none" />
-      <div className="mx-auto mt-10 grid max-w-3xl grid-cols-3 gap-6 sm:grid-cols-4 md:grid-cols-6">
-        {all.filter((r) => r.title.toLowerCase().includes(query.toLowerCase())).map((r) => (
-          <button key={r.title} type="button" onClick={() => { onDone(); r.run(); }} className="flex flex-col items-center gap-2 text-xs transition-transform hover:scale-110"><img src={icon(r.icon)} alt="" className="h-16 w-16" />{r.title}</button>
+    <div data-panel onClick={(e) => !(e.target as HTMLElement).closest('button,input') && onDone()} className={`absolute inset-0 z-[850] overflow-auto bg-[#3a2c3c]/30 px-6 pb-32 pt-24 text-white backdrop-blur-[60px] backdrop-saturate-150 ${closing ? 'fade-out' : 'fade-in'}`}>
+      <label className="mx-auto flex h-9 w-60 items-center gap-2.5 rounded-xl border border-white/20 bg-white/15 px-3 shadow-lg">
+        <Icon name="search" />
+        <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && shown[0]) { onDone(); shown[0].run(); } }} placeholder="Search" aria-label="Search apps" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/55" />
+      </label>
+      <div className={`mx-auto mt-16 grid max-w-[58rem] grid-cols-3 gap-y-9 sm:grid-cols-4 md:grid-cols-6 ${closing ? 'pop-out' : 'pop-in'}`}>
+        {shown.map((r) => (
+          <button key={r.title} type="button" onClick={() => { onDone(); r.run(); }} className="group flex flex-col items-center gap-3 text-[13px] font-medium [text-shadow:0_1px_3px_rgb(0_0_0/.5)]">
+            <img src={icon(r.icon)} alt="" draggable={false} className="h-[78px] w-[78px] drop-shadow-[0_10px_14px_rgb(0_0_0/.35)] transition-transform group-hover:scale-110 group-active:scale-95" />{r.title}
+          </button>
         ))}
       </div>
     </div>

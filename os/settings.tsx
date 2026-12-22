@@ -73,7 +73,7 @@ export default function Settings({ slug }: { slug?: string }) {
         </nav>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <h2 className="shrink-0 px-4 py-3.5 text-[15px] font-bold capitalize">{tab}</h2>
+        <h2 data-handle className="shrink-0 px-4 py-3.5 text-[15px] font-bold capitalize">{tab}</h2>
         <div className="min-h-0 flex-1 space-y-4 overflow-auto px-5 pb-6 pt-1">
           {tab === 'appearance' && (
             <Card>

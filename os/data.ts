@@ -12,15 +12,16 @@ export type Site = {
 };
 
 export const apps = {
-  finder: { name: 'Finder', icon: 'finder', w: 880, h: 520 },
+  finder: { name: 'Finder', icon: 'finder', w: 940, h: 560 },
   safari: { name: 'Safari', icon: 'safari', w: 860, h: 540 },
-  contacts: { name: 'Contacts', icon: 'contacts', w: 640, h: 560 },
   blog: { name: 'Writing Log', icon: 'folder-documents', w: 740, h: 540 },
+  contacts: { name: 'Contacts', icon: 'contacts', w: 640, h: 560 },
   notes: { name: 'Notes', icon: 'notes', w: 780, h: 500 },
   terminal: { name: 'Terminal', icon: 'terminal', w: 640, h: 420 },
-  mail: { name: 'Mail', icon: 'mail', w: 580, h: 460 },
   cv: { name: 'Preview', icon: 'preview', w: 740, h: 580 },
+  mail: { name: 'Mail', icon: 'mail', w: 580, h: 460 },
   settings: { name: 'System Settings', icon: 'settings', w: 780, h: 540 },
+  weather: { name: 'Weather', icon: 'weather', w: 340, h: 320 },
 } as const;
 export type AppId = keyof typeof apps;
 

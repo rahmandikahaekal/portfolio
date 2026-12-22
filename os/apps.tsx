@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { apps, icon, type AppId, type Site } from './data';
+import Finder from './finder';
 import Settings from './settings';
+import { widgetViews } from './widgets';
 import { useOS } from './state';
 
 /* eslint-disable @next/next/no-img-element */
@@ -19,73 +21,6 @@ function Split({ items, value, onPick, children }: { items: [string, string][]; 
 }
 
 const Body = ({ html }: { html: string }) => <div className="prose-md" dangerouslySetInnerHTML={{ __html: html }} />;
-
-function CaseStudy({ p }: { p: Site['projects'][number] }) {
-  const { site, open } = useOS();
-  const at = site.projects.findIndex((x) => x.slug === p.slug);
-  const near = [site.projects[at - 1], site.projects[at + 1]];
-  return (
-    <article className="mx-auto max-w-3xl p-6">
-      <p className="flex justify-between text-xs"><button type="button" onClick={() => open('finder')} className="text-[#0a84ff]">← All projects</button><span className="font-mono opacity-50">Project file / {p.slug}</span></p>
-      <div className="mt-5 grid gap-5 border-b border-line pb-5 md:grid-cols-[1fr_12rem]">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-[#0a84ff]">{p.year} / {p.role}</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">{p.title}</h1>
-          <p className="mt-2 opacity-70">{p.summary}</p>
-        </div>
-        <dl className="space-y-2 text-sm">
-          {[['Client', p.client || '—'], ['Visibility', p.url ? 'Public' : 'Private']].map(([k, v]) => <div key={k} className="rounded-xl border border-line p-3"><dt className="font-mono text-[10px] uppercase opacity-50">{k}</dt><dd>{v}</dd></div>)}
-        </dl>
-      </div>
-      {p.cover ? <img src={p.cover} alt="" className="mt-5 w-full rounded-xl" /> : <div className="mt-5 grid aspect-[16/7] place-items-center rounded-xl bg-gradient-to-br from-[#111827] to-[#0a3d8f] font-serif text-6xl text-white">{p.title[0]}</div>}
-      <Body html={p.body} />
-      <p className="mt-4 flex flex-wrap gap-1.5">{p.tags.map((t) => <span key={t} className="rounded-md border border-line px-2 py-0.5 text-xs">{t}</span>)}</p>
-      {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 inline-block">Visit project ↗</a>}
-      <nav className="mt-6 flex justify-between border-t border-line pt-4 text-sm">
-        {near.map((n, i) => (n ? <button key={n.slug} type="button" onClick={() => open('finder', n.slug)} className="hover:text-[#0a84ff]">{i ? `${n.title} →` : `← ${n.title}`}</button> : <span key={i} />))}
-      </nav>
-    </article>
-  );
-}
-
-function Finder({ slug }: { slug?: string }) {
-  const { site, open } = useOS();
-  const [filter, setFilter] = useState('all');
-  const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState('');
-  const current = site.projects.find((p) => p.slug === slug);
-  if (current) return <CaseStudy p={current} />;
-  const tags = [...new Set(site.projects.flatMap((p) => p.tags))];
-  const list = site.projects.filter((p) => (filter === 'all' || (filter === 'live' ? !!p.url : p.category === filter || p.tags.includes(filter))) && p.title.toLowerCase().includes(query.toLowerCase()));
-  const sel = list.find((p) => p.slug === picked) ?? list[0];
-  return (
-    <Split value={filter} onPick={setFilter} items={[['all', 'All Projects'], ['live', 'Live'], ['developer', 'Developer'], ['video', 'Video'], ...tags.map((t): [string, string] => [t, `● ${t}`])]}>
-      <div className="flex h-full">
-        <div className="min-w-0 flex-1 overflow-auto p-3">
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search projects" className="field" />
-          <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2">
-            {list.map((p) => (
-              <li key={p.slug}>
-                <button type="button" onClick={() => (sel?.slug === p.slug && matchMedia('(pointer:coarse)').matches ? open('finder', p.slug) : setPicked(p.slug))} onDoubleClick={() => open('finder', p.slug)} className={`flex w-full flex-col items-center rounded-lg p-2 ${sel?.slug === p.slug ? 'bg-[#0a84ff]/25' : ''}`}>
-                  <Img name="folder" size={60} /><span className="line-clamp-2 text-xs font-semibold">{p.title}</span><span className="text-[10px] opacity-60">{p.year}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {!list.length && <p className="mt-6 text-sm opacity-60">No projects here.</p>}
-        </div>
-        {sel && (
-          <aside className="w-60 shrink-0 overflow-auto border-l border-line p-4 text-sm max-lg:hidden">
-            {sel.cover ? <img src={sel.cover} alt="" className="rounded-lg" /> : <div className="grid place-items-center"><Img name="folder" size={110} /></div>}
-            <h3 className="mt-2 text-center font-bold">{sel.title}</h3>
-            <p className="mt-2 opacity-70">{sel.summary}</p>
-            <button type="button" onClick={() => open('finder', sel.slug)} className="btn-primary mt-4 w-full">Open case study</button>
-          </aside>
-        )}
-      </div>
-    </Split>
-  );
-}
 
 function Blog({ slug }: { slug?: string }) {
   const { site, open } = useOS();
@@ -297,9 +232,10 @@ function Safari() {
 }
 
 export default function AppView({ app, slug }: { app: AppId; slug?: string }) {
+  const Weather = widgetViews.weather.view;
   const views: Record<AppId, ReactNode> = {
     finder: <Finder slug={slug} />, blog: <Blog slug={slug} />, contacts: <Contacts />, notes: <Notes />, terminal: <Terminal />,
-    mail: <Mail />, cv: <CV />, safari: <Safari />, settings: <Settings slug={slug} />,
+    mail: <Mail />, cv: <CV />, weather: <div className={`h-full ${widgetViews.weather.className}`}><Weather /></div>, safari: <Safari />, settings: <Settings slug={slug} />,
   };
   return views[app];
 }

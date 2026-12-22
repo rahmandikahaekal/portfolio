@@ -68,6 +68,10 @@ button, a { cursor: default; }
 .ruled { background-image: repeating-linear-gradient(transparent 0 21px, rgb(150 120 40 / .14) 21px 22px); background-attachment: local; line-height: 22px; }
 .pill { display: inline-flex; align-items: center; height: 1.5rem; border-radius: 999px; background: rgb(255 255 255 / .14); font-size: 11px; transition: background .15s; }
 .pill:hover { background: rgb(255 255 255 / .26); }
+.toolset { display: inline-flex; flex-shrink: 0; border-radius: 999px; border: 1px solid var(--line); background: rgb(127 127 140 / .1); padding: 2px; }
+.tool { display: inline-flex; height: 1.75rem; min-width: 2rem; align-items: center; justify-content: center; border-radius: 999px; }
+.tool:hover:not(:disabled), .tool[aria-pressed='true'] { background: rgb(127 127 140 / .25); }
+.tool:disabled { opacity: .3; }
 .round { display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: rgb(255 255 255 / .13); }
 .round:hover { background: rgb(255 255 255 / .25); }
 .slim { appearance: none; height: 4px; border-radius: 999px; background: linear-gradient(to right, #fff var(--fill), rgb(255 255 255 / .2) var(--fill)); }

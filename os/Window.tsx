@@ -15,8 +15,8 @@ export default function Window({ win, index, title, mobile, onClose, onMin, onMa
     return { x: Math.max(12, (innerWidth - w) / 2 + (index % 5) * 26 - 52), y: Math.max(8, (innerHeight - h) / 2 - 60 + (index % 5) * 22), w, h };
   });
   const full = mobile || win.max;
-  // System Settings tanpa bilah judul: tombol lampu menempel di atas sidebar
-  const bare = win.app === 'settings';
+  // Finder dan System Settings tanpa bilah judul: tombol lampu menempel di atas sidebar
+  const bare = win.app === 'settings' || win.app === 'finder';
 
   const move = (e: React.PointerEvent) => {
     if (full || (e.target as HTMLElement).closest('button')) return;
@@ -32,17 +32,19 @@ export default function Window({ win, index, title, mobile, onClose, onMin, onMa
       role="dialog"
       aria-label={spec.name}
       onPointerDownCapture={onFocus}
+      // bagian bertanda data-handle ikut bisa dipakai menggeser jendela
+      onPointerDown={(e) => { const t = e.target as HTMLElement; if (bare && t.closest('[data-handle]') && !t.closest('button,input,a')) move(e); }}
       style={{ zIndex: 100 + win.z, ...(full ? { left: mobile ? 6 : 0, top: mobile ? 6 : 0, right: mobile ? 6 : 0, bottom: mobile ? 84 : 0 } : { left: box.x, top: box.y, width: box.w, height: box.h }) }}
       className={`os-window ${win.closing ? 'pop-out' : win.min ? 'min-out' : 'pop-in'} ${win.max ? '!rounded-none' : ''}`}
     >
-      <header onPointerDown={move} onDoubleClick={onMax} className={`titlebar ${bare ? 'absolute inset-x-0 top-0 z-10 !border-0' : ''}`}>
+      <header onPointerDown={move} onDoubleClick={onMax} className={`titlebar ${bare ? 'absolute left-0 top-0 z-10 !border-0' : ''}`}>
         <span className="lights">
           <button type="button" aria-label="Close" onClick={onClose} className="bg-[#ff5f57]">✕</button>
           <button type="button" aria-label="Minimize" onClick={onMin} className="bg-[#febc2e]">−</button>
           <button type="button" aria-label="Zoom" onClick={onMax} className="bg-[#28c840]">＋</button>
         </span>
-        <span className="truncate text-[13px] font-semibold">{bare ? '' : title}</span>
-        <span className="w-14" />
+        {!bare && <span className="truncate text-[13px] font-semibold">{title}</span>}
+        {!bare && <span className="w-14" />}
       </header>
       <div className="min-h-0 flex-1 overflow-auto">{children}</div>
       {!full && <span aria-hidden onPointerDown={resize} className="grip" />}
