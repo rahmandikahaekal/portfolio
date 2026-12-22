@@ -2,14 +2,14 @@ import '../globals.css';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { Inter } from 'next/font/google';
-import { getDict, isLocale, locales, t } from '@/lib/i18n';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import { isLocale, locales, t } from '@/lib/i18n';
 import { getProfile } from '@/lib/content';
-import Header from '@/components/Header';
+import { getSiteData } from '@/lib/site-data';
+import Desktop from '@/os/Desktop';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' });
 
-const themeScript = `try{var t=localStorage.getItem('theme')||'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`;
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -37,21 +37,19 @@ export default async function LangLayout({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const dict = getDict(lang);
-  const profile = await getProfile();
-  const name = profile?.name || 'Portfolio';
+  const data = await getSiteData(lang);
 
   return (
-    <html lang={lang} data-theme="dark" className={inter.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
       <body>
-        <Header lang={lang} dict={dict} name={name} />
-        <main className="mx-auto max-w-5xl px-5">{children}</main>
-        <footer className="mx-auto mt-24 max-w-5xl border-t border-line px-5 py-8 text-sm text-muted">
-          © {new Date().getFullYear()} {name}. {dict.footer}
-        </footer>
+        <Desktop site={data} />
+        {/* konten untuk mesin pencari dan pembaca layar */}
+        <div className="sr-only">
+          <h1>{data.name} — {data.role}</h1>
+          <p>{data.tagline}</p>
+          <ul>{data.projects.map((p) => <li key={p.slug}><a href={`/${lang}/projects/${p.slug}`}>{p.title}: {p.summary}</a></li>)}</ul>
+        </div>
+        {children}
       </body>
     </html>
   );

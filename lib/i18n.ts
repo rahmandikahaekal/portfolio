@@ -41,6 +41,7 @@ const dict = {
     footer: 'All rights reserved.',
     language: 'Language',
     theme: 'Toggle theme',
+    desktop: { home: 'Desktop', profile: 'Profile', contributions: 'contributions in the last year', close: 'Close window' },
   },
   id: {
     nav: { projects: 'Proyek', about: 'Tentang', expertise: 'Keahlian', blog: 'Blog', contact: 'Kontak' },
@@ -68,6 +69,7 @@ const dict = {
     footer: 'Hak cipta dilindungi.',
     language: 'Bahasa',
     theme: 'Ganti tema',
+    desktop: { home: 'Desktop', profile: 'Profil', contributions: 'kontribusi setahun terakhir', close: 'Tutup jendela' },
   },
 } as const;
 

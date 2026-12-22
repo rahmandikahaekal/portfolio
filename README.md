@@ -25,3 +25,11 @@ Situs di-host di Netlify (project `rahmandika-portfolio`) dan terhubung ke branc
 4. Buka `https://domain-anda/keystatic`, login dengan GitHub. Tiap "Save" membuat commit ke repo, Vercel otomatis build ulang.
 
 Hanya akun GitHub dengan akses tulis ke repo yang bisa menyimpan perubahan.
+
+## Tampilan desktop
+- `os/` — menu bar, dock, jendela, widget, dan aplikasi; konten dari Keystatic lewat `lib/site-data.ts`.
+- Kota widget cuaca dan jam: `lib/site-data.ts`.
+- Lagu: file di `public/audio/`, daftarnya di `os/widgets.tsx`.
+
+## Hak cipta
+© 2026 Rahmandika Haekal. All rights reserved. Lihat `LICENSE`. Library pihak ketiga tetap mengikuti lisensinya masing-masing.
