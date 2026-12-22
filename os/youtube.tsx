@@ -1,7 +1,7 @@
 /** Live wallpaper bawaan untuk semua pengunjung: tambahkan link YouTube di sini. */
-export const liveWallpapers: string[] = [];
+export const liveWallpapers: string[] = ['https://www.youtube.com/watch?v=784dsKVrdjQ'];
 /** Link yang langsung terpasang saat kunjungan pertama ('' = wallpaper biasa). */
-export const defaultLive = '';
+export const defaultLive = 'https://www.youtube.com/watch?v=784dsKVrdjQ';
 
 /** Playlist bawaan widget musik untuk semua pengunjung ('' = empat loop di public/audio). */
 export const defaultPlaylist = 'https://www.youtube.com/watch?v=ebfboqfPYGk&list=PLRRImHCgal5uhkXY_qXbD-nduIIXrzXxh';
