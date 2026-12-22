@@ -29,7 +29,9 @@ Hanya akun GitHub dengan akses tulis ke repo yang bisa menyimpan perubahan.
 ## Tampilan desktop
 - `os/` — menu bar, dock, jendela, widget, dan aplikasi; konten dari Keystatic lewat `lib/site-data.ts`.
 - Kota widget cuaca dan jam: `lib/site-data.ts`.
-- Lagu: file di `public/audio/`, daftarnya di `os/widgets.tsx`.
+- Live wallpaper YouTube bawaan: `os/youtube.tsx`. Pengunjung juga bisa menempel link sendiri di System Settings → Wallpaper.
+- Playlist YouTube bawaan: `defaultPlaylist` di `os/youtube.tsx`. Pengunjung juga bisa menempel link sendiri lewat tombol daftar di widget musik.
+- Lagu: file di `public/audio/`, daftarnya di `os/player.tsx`.
 
 ## Hak cipta
 © 2026 Rahmandika Haekal. All rights reserved. Lihat `LICENSE`. Library pihak ketiga tetap mengikuti lisensinya masing-masing.

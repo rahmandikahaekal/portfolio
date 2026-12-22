@@ -20,7 +20,7 @@ export const apps = {
   terminal: { name: 'Terminal', icon: 'terminal', w: 640, h: 420 },
   mail: { name: 'Mail', icon: 'mail', w: 580, h: 460 },
   cv: { name: 'Preview', icon: 'preview', w: 740, h: 580 },
-  settings: { name: 'System Settings', icon: 'settings', w: 700, h: 480 },
+  settings: { name: 'System Settings', icon: 'settings', w: 780, h: 540 },
 } as const;
 export type AppId = keyof typeof apps;
 

@@ -4,13 +4,16 @@ import { usePathname, useRouter } from 'next/navigation';
 import AppView from './apps';
 import { apps, fromPath, icon, routes, type AppId, type Site } from './data';
 import { startDrag, useNow, usePresence, useViewport } from './hooks';
+import { Icon } from './icons';
+import { PlayerCard, PlayerProvider, usePlayer } from './player';
 import { Control, Launcher, Notifications, Spotlight, Tour } from './panels';
-import { blip, defaults, load, OSContext, save, walls, widgetSpecs, type Box, type Note, type OS, type Settings, type WidgetId } from './state';
+import { defaults, load, OSContext, play, save, walls, widgetSpecs, type Box, type Note, type OS, type Settings, type WidgetId } from './state';
 import { Frame, widgetViews } from './widgets';
 import Window, { type Win } from './Window';
+import { LiveWallpaper } from './youtube';
 
 /* eslint-disable @next/next/no-img-element */
-type Panel = 'spotlight' | 'control' | 'notes' | 'apps' | 'trash' | null;
+type Panel = 'spotlight' | 'control' | 'notes' | 'apps' | 'trash' | 'player' | null;
 type Item = { label: string; run: () => void; checked?: boolean } | null;
 type Menu = { x: number; y: number; key: string; items: Item[] };
 type Pos = { x: number; y: number };
@@ -24,6 +27,15 @@ const glyphs = {
   search: 'M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10z M10.7 10.7 14 14',
   control: 'M2 5h6 M12 5h2 M2 11h2 M8 11h6 M10 6.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z M6 12.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z',
 };
+
+function Island({ name, idle, onClick }: { name: string; idle: string; onClick: () => void }) {
+  const { playing, track } = usePlayer();
+  return (
+    <button type="button" aria-label="Now playing" onClick={onClick} className="island max-lg:hidden">
+      <i>{name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</i><b>{name.split(' ')[0]}</b><span><Icon name="volume" size={12} /><em>{playing ? track.title : idle}</em></span>
+    </button>
+  );
+}
 
 /** Susun widget dari kiri ke kanan, pindah baris kalau tidak muat. */
 function arrange(ids: WidgetId[], width: number) {
@@ -72,15 +84,27 @@ export default function Desktop({ site }: { site: Site }) {
 
   const set = useCallback((patch: Partial<Settings>) => setSettings((s) => {
     const next = { ...s, ...patch };
+    if (patch.dark !== undefined && patch.auto === undefined) next.auto = false;
+    // memilih wallpaper biasa mematikan live wallpaper
+    if (patch.wall !== undefined && patch.live === undefined) next.live = null;
     save('pf-settings', next);
     return next;
   }), []);
-  const click = useCallback(() => { if (settings.sound) blip(); }, [settings.sound]);
+  const click = useCallback(() => { if (settings.sound) play(); }, [settings.sound]);
 
   useEffect(() => { document.documentElement.classList.toggle('dark', settings.dark); }, [settings.dark]);
+  useEffect(() => { document.documentElement.style.setProperty('--ui-font', `var(--font-${settings.font})`); }, [settings.font]);
+  useEffect(() => {
+    if (!settings.auto) return;
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    const follow = () => set({ dark: media.matches, auto: true });
+    follow();
+    media.addEventListener('change', follow);
+    return () => media.removeEventListener('change', follow);
+  }, [settings.auto, set]);
   useEffect(() => {
     if (!settings.rotate) return;
-    const id = setInterval(() => set({ wall: (settings.wall + 1) % walls.length }), 30_000);
+    const id = setInterval(() => set({ wall: (settings.wall + 1) % walls.length }), 120_000);
     return () => clearInterval(id);
   }, [settings.rotate, settings.wall, set]);
   useEffect(() => {
@@ -153,6 +177,7 @@ export default function Desktop({ site }: { site: Site }) {
   const dropdown = usePresence(menu, 120);
   const guide = usePresence(tour);
   const toast = usePresence(banner, 260);
+  const nowPlaying = usePresence(panel === 'player' ? true : null);
 
   const front = wins.filter((w) => !w.min && !w.closing).sort((a, b) => b.z - a.z)[0];
   const desktopIcons: { id: string; label: string; img: string; app: AppId }[] = [
@@ -208,6 +233,7 @@ export default function Desktop({ site }: { site: Site }) {
   if (!ready) return <div className="fixed inset-0 bg-[#10131f]" />;
   return (
     <OSContext.Provider value={os}>
+    <PlayerProvider sound={settings.sound} link={settings.playlist}>
       <div
         className="fixed inset-0 select-none overflow-hidden text-fg"
         style={{ filter: settings.brightness < 100 ? `brightness(${settings.brightness}%)` : undefined }}
@@ -223,7 +249,7 @@ export default function Desktop({ site }: { site: Site }) {
         }}
       >
         <div aria-hidden className="absolute inset-0 bg-cover" style={{ backgroundImage: `url(/wallpapers/${wall[0]}${wall[2] ? '-poster' : ''}.webp)` }}>
-          {wall[2] && settings.animate && <video key={wall[0]} src={`/wallpapers/${wall[0]}.mp4`} autoPlay muted loop playsInline className="fade-in h-full w-full object-cover" />}
+          {settings.live && settings.animate ? <LiveWallpaper id={settings.live} /> : wall[2] && settings.animate && <video key={wall[0]} src={`/wallpapers/${wall[0]}.mp4`} autoPlay muted loop playsInline className="fade-in h-full w-full object-cover" />}
         </div>
 
         <header data-menubar className="relative z-[1000] flex h-8 items-center justify-between px-2 text-[13px] text-white [text-shadow:0_1px_2px_rgb(0_0_0/.45)]">
@@ -235,7 +261,7 @@ export default function Desktop({ site }: { site: Site }) {
                 onPointerEnter={(e) => { if (menu && menu.key !== 'context') setMenu({ x: e.currentTarget.offsetLeft, y: 32, key, items }); }}>{key}</button>
             ))}
           </nav>
-          <button type="button" onClick={() => front && patch(front.app, { min: true })} className="island max-lg:hidden"><b>{site.name.split(' ')[0]}</b><span>{front ? apps[front.app].name : 'Ready'}</span></button>
+          <Island name={site.name} idle={front ? apps[front.app].name : 'Ready'} onClick={() => toggle('player')} />
           <div className="flex items-center gap-1">
             <span title="Battery" className="battery max-sm:hidden" />
             <span data-tour="controls" className="flex items-center gap-1">
@@ -303,6 +329,7 @@ export default function Desktop({ site }: { site: Site }) {
               : <li key={i} role="separator" className="mx-2 my-1 border-t border-line" />)}
           </ul>
         )}
+        {nowPlaying.value && <PlayerCard closing={nowPlaying.closing} onClose={() => setPanel(null)} onSafari={() => open('safari')} />}
         {spot.value && <Spotlight closing={spot.closing} onDone={() => setPanel(null)} />}
         {control.value && <Control closing={control.closing} />}
         {center.value && <Notifications items={notes} onClear={() => setNotes([])} closing={center.closing} />}
@@ -321,6 +348,7 @@ export default function Desktop({ site }: { site: Site }) {
           </button>
         )}
       </div>
+    </PlayerProvider>
     </OSContext.Provider>
   );
 }

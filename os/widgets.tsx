@@ -1,5 +1,8 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Icon } from './icons';
+import { clock, SeekBar, tracks, usePlayer } from './player';
+import { youtubeSource } from './youtube';
 import { icon } from './data';
 import { useNow } from './hooks';
 import { useOS, widgetSpecs, type Box, type WidgetId } from './state';
@@ -31,12 +34,12 @@ export function Frame({ id, box, free, onBox, onRemove, children, className = ''
       data-widget
       onPointerDown={drag}
       onClickCapture={(e) => moved.current && e.stopPropagation()}
-      style={free ? { position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, zIndex: active ? 20 : 1 } : { minHeight: box.h }}
+      style={free ? { position: 'absolute', left: box.x, top: box.y, width: box.w, height: Math.max(box.h, widgetSpecs[id].h - 20), zIndex: active ? 20 : 1 } : { minHeight: box.h }}
       className={`widget group ${active ? 'widget-drag' : ''} ${free ? '' : box.w > 300 ? 'col-span-2' : ''}`}
     >
       <div className={`h-full overflow-hidden rounded-[inherit] ${className}`}>{children}</div>
       <button type="button" aria-label={`Remove ${widgetSpecs[id].name}`} onClick={onRemove} className="widget-remove">−</button>
-      {free && <span aria-hidden onPointerDown={resize} className="grip opacity-0 group-hover:opacity-60" />}
+      {free && <span aria-hidden onPointerDown={resize} className="grip opacity-30 group-hover:opacity-70" />}
     </div>
   );
 }
@@ -154,61 +157,141 @@ function Profile() {
   );
 }
 
-export const tracks = [
-  { id: 'night-build', title: 'Night Build', color: '#312e81' }, { id: 'morning-commit', title: 'Morning Commit', color: '#7c2d12' },
-  { id: 'deploy-day', title: 'Deploy Day', color: '#064e3b' }, { id: 'rubber-duck', title: 'Rubber Duck', color: '#701a4f' },
-];
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-function Music() {
-  const { settings } = useOS();
-  const player = useRef<HTMLAudioElement>(null);
-  const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [time, setTime] = useState({ at: 0, len: 24 });
-  const [volume, setVolume] = useState(0.6);
-  const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState(false);
+function LoopPlayer({ onPlaylist }: { onPlaylist: () => void }) {
+  const { open } = useOS();
+  const { i, track, playing, setPlaying, time, volume, setVolume, muted, setMuted, shuffle, setShuffle, repeat, setRepeat, skip, pick } = usePlayer();
+  const [video, setVideo] = useState(false);
   const [tab, setTab] = useState<'now' | 'recent'>('now');
-  const track = tracks[i];
-  useEffect(() => {
-    const a = player.current!;
-    a.volume = volume;
-    a.muted = !settings.sound;
-  }, [volume, settings.sound, i]);
-  useEffect(() => {
-    if (playing) player.current!.play().catch(() => setPlaying(false));
-    else player.current!.pause();
-  }, [playing, i]);
-  const skip = (d: number) => setI(shuffle ? (i + 1 + Math.floor(Math.random() * (tracks.length - 1))) % tracks.length : (i + d + tracks.length) % tracks.length);
-  const pick = (n: number) => { setI(n); setPlaying(true); setTab('now'); };
   return (
-    <div style={{ background: `linear-gradient(135deg, ${track.color}, #101018)` }} className="flex h-full flex-col p-3 text-white transition-colors">
-      <audio ref={player} src={`/audio/${track.id}.m4a`} loop={repeat} onEnded={() => skip(1)} onTimeUpdate={(e) => setTime({ at: e.currentTarget.currentTime, len: e.currentTarget.duration || 24 })} />
-      <span className="seg self-start">{(['now', 'recent'] as const).map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className="capitalize">{t}</button>)}</span>
+    <div style={{ background: `linear-gradient(135deg, ${track.color}, #111422)` }} className="relative flex h-full flex-col overflow-hidden p-3.5 text-white transition-colors">
+      {video && tab === 'now' && (
+        <>
+          <video key={track.video} src={`/wallpapers/${track.video}.mp4`} autoPlay muted loop playsInline className="fade-in absolute inset-0 h-full w-full object-cover" />
+          <span className="absolute inset-0 bg-black/45" />
+        </>
+      )}
+      <div className="relative flex items-center justify-between">
+        <span className="seg">{(['now', 'recent'] as const).map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className="capitalize">{t}</button>)}</span>
+        <span className="flex gap-1">
+          <button type="button" aria-pressed={video} onClick={() => setVideo(!video)} className={`pill gap-1.5 px-2.5 ${video ? '!bg-white !text-black' : ''}`}><Icon name="video" />Video</button>
+          <button type="button" aria-label="YouTube playlist" title="YouTube playlist" onClick={onPlaylist} className="pill w-6 justify-center"><Icon name="list" /></button>
+          <button type="button" aria-label="Open Safari" onClick={() => open('safari')} className="pill w-6 justify-center text-[#4da3ff]"><Icon name="compass" /></button>
+        </span>
+      </div>
       {tab === 'recent' ? (
-        <ul className="mt-2 min-h-0 flex-1 overflow-auto">{tracks.map((t, n) => <li key={t.id}><button type="button" onClick={() => pick(n)} className="row w-full text-left text-sm">{n === i ? '♪ ' : ''}{t.title}</button></li>)}</ul>
+        <ul className="relative mt-3 grid grid-cols-4 gap-2.5">
+          {tracks.map((t, n) => (
+            <li key={t.id} className="min-w-0">
+              <button type="button" onClick={() => { pick(n); setTab('now'); }} className="group/cover block w-full text-left">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.art} alt="" draggable={false} className={`aspect-square w-full rounded-xl object-cover transition-transform group-hover/cover:scale-105 ${n === i ? 'ring-2 ring-white/80' : ''}`} />
+                <span className="mt-1.5 block truncate text-[11px] font-bold">{t.title}</span>
+                <span className="block truncate text-[10px] text-white/55">{t.mood}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         <>
-          <div className="mt-2 flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/images/tracks/${track.id}.svg`} alt="" className={`h-16 w-16 rounded-xl ${playing ? 'disc' : ''}`} />
+          <div className="relative mt-2.5 flex items-center gap-3">
+            <button type="button" aria-label={playing ? 'Pause cover' : 'Play cover'} onClick={() => setPlaying(!playing)} className="group/art relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={track.art} alt="" draggable={false} className="h-full w-full object-cover" />
+              <span className="absolute inset-0 m-auto grid h-8 w-8 place-items-center rounded-full bg-white/90 text-black transition-transform group-hover/art:scale-110"><Icon name={playing ? 'pause' : 'play'} filled /></span>
+            </button>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-bold">{track.title}</p>
-              <p className="text-xs text-white/60">Original loop</p>
-              <div className="mt-1 flex items-center gap-2 text-sm">
-                <button type="button" aria-label="Previous" onClick={() => skip(-1)}>⏮</button>
-                <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)} className="grid h-8 w-8 place-items-center rounded-full bg-white text-black">{playing ? '❚❚' : '▶'}</button>
-                <button type="button" aria-label="Next" onClick={() => skip(1)}>⏭</button>
-                <button type="button" aria-label="Shuffle" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)} className={shuffle ? 'text-[#39d353]' : 'opacity-60'}>⤨</button>
-                <button type="button" aria-label="Repeat" aria-pressed={repeat} onClick={() => setRepeat(!repeat)} className={repeat ? 'text-[#39d353]' : 'opacity-60'}>↻</button>
-                <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label="Volume" className="ml-auto w-16 accent-white" />
+              <p className="truncate text-[15px] font-bold leading-tight">{track.title}</p>
+              <p className="text-xs text-white/55">{track.mood}</p>
+              <div className="mt-2 flex items-center gap-1.5">
+                <button type="button" aria-label="Previous" onClick={() => skip(-1)} className="round h-7 w-7"><Icon name="prev" filled /></button>
+                <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-black transition-transform active:scale-90"><Icon name={playing ? 'pause' : 'play'} size={16} filled /></button>
+                <button type="button" aria-label="Next" onClick={() => skip(1)} className="round h-7 w-7"><Icon name="next" filled /></button>
+                <span className="ml-auto flex items-center gap-1.5 text-white/70">
+                  <button type="button" aria-label="Mute" aria-pressed={muted} onClick={() => setMuted(!muted)}><Icon name={muted ? 'mute' : 'volume'} /></button>
+                  <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label="Volume" style={{ '--fill': `${volume * 100}%` } as React.CSSProperties} className="slim w-11" />
+                  <button type="button" aria-label="Shuffle" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)} className={shuffle ? 'text-[#39d353]' : ''}><Icon name="shuffle" /></button>
+                  <button type="button" aria-label="Repeat" aria-pressed={repeat} onClick={() => setRepeat(!repeat)} className={repeat ? 'text-[#39d353]' : ''}><Icon name="repeat" /></button>
+                </span>
               </div>
             </div>
           </div>
-          <input type="range" min={0} max={time.len} step={0.1} value={time.at} onChange={(e) => (player.current!.currentTime = Number(e.target.value))} aria-label="Seek" className="mt-auto w-full accent-white" />
-          <p className="flex justify-between text-[10px] text-white/60"><span>{clock(time.at)}</span><span>{clock(time.len)}</span></p>
+          <SeekBar className="relative mt-auto w-full" />
+          <p className="relative mt-1 flex justify-between text-[10px] tabular-nums text-white/55"><span>{clock(time.at)}</span><span>{clock(time.len)}</span></p>
         </>
       )}
+    </div>
+  );
+}
+
+function TubePlayer({ onPlaylist }: { onPlaylist: () => void }) {
+  const { mount, link, source, error, track, playing, setPlaying, time, volume, setVolume, muted, setMuted, shuffle, setShuffle, repeat, setRepeat, skip } = usePlayer();
+  const url = source?.list ? `https://www.youtube.com/playlist?list=${source.list}` : link;
+  return (
+    <div style={{ background: 'linear-gradient(135deg, #3a0d12, #111422)' }} className="flex h-full gap-3 p-1.5 text-white">
+      {/* aturan YouTube: pemutar harus terlihat, minimal 200x200 */}
+      <div ref={mount} className="h-full min-h-[200px] w-[200px] shrink-0 overflow-hidden rounded-[14px] bg-black" />
+      <div className="flex min-w-0 flex-1 flex-col py-1.5 pr-1.5">
+        <div className="flex justify-end gap-1">
+          <button type="button" aria-label="Change playlist" title="Change playlist" onClick={onPlaylist} className="pill w-6 justify-center"><Icon name="list" /></button>
+          <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube" className="pill w-6 justify-center"><Icon name="external" size={11} /></a>
+        </div>
+        <p className="mt-1.5 line-clamp-2 text-[13px] font-bold leading-tight">{track.title}</p>
+        <p title={error || track.mood} className={`text-[11px] text-white/55 ${error ? 'line-clamp-3 leading-tight text-[#ffb4ac]' : 'truncate'}`}>{error || track.mood}</p>
+        <div className="mt-auto flex items-center justify-center gap-2">
+          <button type="button" aria-label="Previous" onClick={() => skip(-1)} className="round h-7 w-7"><Icon name="prev" filled /></button>
+          <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-black transition-transform active:scale-90"><Icon name={playing ? 'pause' : 'play'} size={16} filled /></button>
+          <button type="button" aria-label="Next" onClick={() => skip(1)} className="round h-7 w-7"><Icon name="next" filled /></button>
+        </div>
+        <div className="mt-2 flex items-center justify-center gap-2 text-white/70">
+          <button type="button" aria-label="Mute" aria-pressed={muted} onClick={() => setMuted(!muted)}><Icon name={muted ? 'mute' : 'volume'} /></button>
+          <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label="Volume" style={{ '--fill': `${volume * 100}%` } as React.CSSProperties} className="slim w-14" />
+          <button type="button" aria-label="Shuffle" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)} className={shuffle ? 'text-[#39d353]' : ''}><Icon name="shuffle" /></button>
+          <button type="button" aria-label="Repeat" aria-pressed={repeat} onClick={() => setRepeat(!repeat)} className={repeat ? 'text-[#39d353]' : ''}><Icon name="repeat" /></button>
+        </div>
+        <SeekBar className="mt-2 w-full" />
+        <p className="flex justify-between text-[10px] tabular-nums text-white/55"><span>{clock(time.at)}</span><span>{clock(time.len)}</span></p>
+      </div>
+    </div>
+  );
+}
+
+function PlaylistForm({ onDone }: { onDone: () => void }) {
+  const { set } = useOS();
+  const { link } = usePlayer();
+  const [value, setValue] = useState(link);
+  const [bad, setBad] = useState(false);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!youtubeSource(value)) return setBad(true);
+        set({ playlist: value.trim() });
+        onDone();
+      }}
+      style={{ background: 'linear-gradient(135deg, #3a0d12, #111422)' }}
+      className="pop-in flex h-full flex-col justify-center gap-2.5 p-4 text-white"
+    >
+      <p className="text-[13px] font-bold">YouTube playlist</p>
+      <input autoFocus value={value} onChange={(e) => { setValue(e.target.value); setBad(false); }} placeholder="Paste a playlist or video link" aria-label="Playlist link" className="field !border-white/20" />
+      <p role="status" className="text-[11px] text-white/55">{bad ? 'That is not a YouTube link.' : 'Use a public or unlisted playlist.'}</p>
+      <div className="flex justify-end gap-1.5">
+        {link && <button type="button" onClick={() => { set({ playlist: '' }); onDone(); }} className="pill mr-auto px-3">Use built-in loops</button>}
+        <button type="button" onClick={onDone} className="pill px-3">Cancel</button>
+        <button type="submit" className="btn-primary">Save</button>
+      </div>
+    </form>
+  );
+}
+
+function Music() {
+  const { source } = usePlayer();
+  const [editing, setEditing] = useState(false);
+  const edit = () => setEditing(true);
+  // pemutar tetap terpasang saat form dibuka supaya lagu tidak terputus
+  return (
+    <div className="relative h-full">
+      {source ? <TubePlayer onPlaylist={edit} /> : <LoopPlayer onPlaylist={edit} />}
+      {editing && <div className="absolute inset-0 z-10"><PlaylistForm onDone={() => setEditing(false)} /></div>}
     </div>
   );
 }
@@ -244,9 +327,15 @@ function Memo() {
   const { memo, setMemo, open } = useOS();
   return (
     <div className="flex h-full flex-col text-[#2b2b2b]">
-      <p className="flex justify-between bg-gradient-to-b from-[#ffd84a] to-[#f4b92c] px-3 py-2 text-[13px] font-bold">Quick Memo<button type="button" onClick={() => open('notes')} className="rounded-full bg-black/10 px-2 text-[11px]">Notes ↗</button></p>
-      <textarea value={memo} onChange={(e) => setMemo(e.target.value)} aria-label="Quick Memo" className="ruled min-h-0 flex-1 resize-none bg-transparent px-3 text-[13px] outline-none" />
-      <p className="flex justify-between px-3 pb-2 text-[10px] text-black/50"><span><span className="text-[#28a745]">●</span> Synced with Notes</span><span>{memo.length} chars</span></p>
+      <p className="flex shrink-0 items-center justify-between border-b border-dashed border-white/80 bg-gradient-to-b from-[#fbcf45] to-[#f1b82b] px-3.5 py-2 text-[13px] font-bold">
+        Quick Memo
+        <button type="button" onClick={() => open('notes')} className="rounded-full bg-black/10 px-2.5 py-0.5 text-[11px] font-semibold hover:bg-black/20">Notes ↗</button>
+      </p>
+      <textarea value={memo} onChange={(e) => setMemo(e.target.value)} aria-label="Quick Memo" className="ruled mx-0 mt-1.5 min-h-0 flex-1 resize-none bg-transparent px-3.5 text-[13px] outline-none" />
+      <p className="flex shrink-0 items-center justify-between px-3.5 pb-2.5 pt-1 text-[10px] text-black/45">
+        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#28a745]" />Synced with Notes</span>
+        <span>{memo.length} chars</span>
+      </p>
     </div>
   );
 }

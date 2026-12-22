@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { apps, icon, type AppId, type Site } from './data';
-import { useOS, walls, widgetSpecs, type WidgetId } from './state';
+import Settings from './settings';
+import { useOS } from './state';
 
 /* eslint-disable @next/next/no-img-element */
 const Img = ({ name, size }: { name: string; size: number }) => <img src={icon(name)} alt="" width={size} height={size} draggable={false} />;
@@ -292,49 +293,6 @@ function Safari() {
         {hits.map((p) => <button key={p.slug} type="button" onClick={() => open('finder', p.slug)} className="row block w-full text-left text-sm"><b>{p.title}</b> — {p.summary}</button>)}
       </div>
     </div>
-  );
-}
-
-function Settings({ slug }: { slug?: string }) {
-  const { site, settings: s, set, setLang } = useOS();
-  const [tab, setTab] = useState(slug ?? 'appearance');
-  useEffect(() => {
-    if (slug) setTab(slug);
-  }, [slug]);
-  const toggle = (label: string, on: boolean, change: (v: boolean) => void) => (
-    <label key={label} className="flex items-center justify-between border-b border-line py-2.5 text-sm">{label}<input type="checkbox" role="switch" checked={on} onChange={(e) => change(e.target.checked)} className="switch" /></label>
-  );
-  return (
-    <Split value={tab} onPick={setTab} items={[['appearance', 'Appearance'], ['wallpaper', 'Wallpaper'], ['displays', 'Displays'], ['widgets', 'Widgets'], ['about', 'About']]}>
-      <div className="p-5">
-        {tab === 'appearance' && (
-          <>
-            {toggle('Dark Mode', s.dark, (dark) => set({ dark }))}
-            {toggle('Interface sounds', s.sound, (sound) => set({ sound }))}
-            <label className="flex items-center justify-between py-2.5 text-sm">Language<select value={site.lang} onChange={(e) => setLang(e.target.value)} className="field !w-auto"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select></label>
-          </>
-        )}
-        {tab === 'wallpaper' && (
-          <>
-            <div className="grid grid-cols-3 gap-3">
-              {walls.map(([id, name], i) => <button key={id} type="button" onClick={() => set({ wall: i, rotate: false })} className="text-[11px]"><img src={`/wallpapers/${id}-thumb.webp`} alt="" className={`w-full rounded-lg ${s.wall === i ? 'ring-2 ring-[#0a84ff]' : ''}`} />{name}</button>)}
-            </div>
-            {toggle('Auto-rotate', s.rotate, (rotate) => set({ rotate }))}
-            {toggle('Animate', s.animate, (animate) => set({ animate }))}
-          </>
-        )}
-        {tab === 'displays' && <label className="block text-sm">Brightness<input type="range" min={40} max={100} value={s.brightness} onChange={(e) => set({ brightness: Number(e.target.value) })} className="mt-2 w-full" /></label>}
-        {tab === 'widgets' && (Object.keys(widgetSpecs) as WidgetId[]).map((w) => toggle(widgetSpecs[w].name, !s.hidden.includes(w), (on) => set({ hidden: on ? s.hidden.filter((x) => x !== w) : [...s.hidden, w] })))}
-        {tab === 'about' && (
-          <div className="text-center text-sm">
-            <img src="/brand-logo.svg" alt="" className="mx-auto h-20 w-20" />
-            <p className="text-lg font-bold">{site.name}</p><p className="opacity-60">{site.role}</p>
-            <p className="mt-4">Desktop Portfolio · Next.js, React, TypeScript, Tailwind CSS</p>
-            {site.repo && <a href={site.repo} target="_blank" rel="noopener noreferrer" className="text-[#0a84ff]">View source ↗</a>}
-          </div>
-        )}
-      </div>
-    </Split>
   );
 }
 

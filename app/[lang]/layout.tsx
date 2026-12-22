@@ -2,13 +2,15 @@ import '../globals.css';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Geist, Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { isLocale, locales, t } from '@/lib/i18n';
 import { getProfile } from '@/lib/content';
 import { getSiteData } from '@/lib/site-data';
 import Desktop from '@/os/Desktop';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', preload: false });
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', preload: false });
 
 
 export const dynamicParams = false;
@@ -40,7 +42,7 @@ export default async function LangLayout({
   const data = await getSiteData(lang);
 
   return (
-    <html lang={lang} className={jakarta.variable} suppressHydrationWarning>
+    <html lang={lang} className={`${jakarta.variable} ${inter.variable} ${geist.variable}`} suppressHydrationWarning>
       <body>
         <Desktop site={data} />
         {/* konten untuk mesin pencari dan pembaca layar */}

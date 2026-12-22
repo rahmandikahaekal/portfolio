@@ -44,8 +44,11 @@ export function startDrag(e: ReactPointerEvent, onMove: (dx: number, dy: number,
     removeEventListener('pointermove', move);
     removeEventListener('pointerup', up);
     removeEventListener('pointercancel', up);
+    document.body.classList.remove('dragging');
     onEnd?.(ev);
   };
+  // iframe (YouTube) tidak boleh menelan gerakan pointer saat menggeser
+  document.body.classList.add('dragging');
   addEventListener('pointermove', move);
   addEventListener('pointerup', up);
   addEventListener('pointercancel', up);
