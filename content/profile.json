@@ -12,7 +12,7 @@
     "en": "Replace this text from the dashboard (/keystatic) with your own story.",
     "id": "Ganti teks ini lewat dashboard (/keystatic) dengan cerita Anda sendiri."
   },
-  "photo": null,
+  "photo": "/images/profile/photo.jpg",
   "email": "",
   "resumeUrl": null,
   "socials": [
