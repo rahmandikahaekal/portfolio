@@ -1,0 +1,115 @@
+/* Tampilan dashboard. Hanya untuk mode terang; mode gelap bawaan Keystatic tetap bisa dipilih. */
+body.dash { background: #f4f6fc; }
+.dash button, .dash a[href] { cursor: pointer; }
+
+.dash .kui-theme.kui-scheme--light {
+  --kui-color-background-canvas: #f4f6fc;
+  --kui-color-background-surface: #ffffff;
+  --kui-color-background-surface-secondary: #f4f6fc;
+  --kui-color-border-muted: #e6e9f4;
+  --kui-color-border-neutral: #d9def0;
+}
+
+/* sidebar */
+.dash .kui-scheme--light [data-split-pane='primary'] { background: #fff; border-right: 1px solid #e6e9f4; }
+.dash .kui-scheme--light nav a { border-radius: 10px; transition: background .15s, color .15s; }
+.dash .kui-scheme--light nav a:hover { background: #eef1ff; }
+.dash .kui-scheme--light nav a[aria-current='page'] { background: linear-gradient(90deg, #4f46e5, #6d5ef8); box-shadow: 0 6px 16px -8px #4f46e5; }
+.dash .kui-scheme--light nav a[aria-current='page'] * { color: #fff; }
+.dash .kui-scheme--light nav a[aria-current='page']::before { display: none; }
+
+/* area utama */
+.dash .kui-scheme--light main { background: #f4f6fc; }
+.dash .kui-scheme--light main header { background: #fff; }
+
+/* kartu di halaman depan */
+.dash .kui-scheme--light main section > h2 + div > div:has(> div > h3) {
+  --c: #4f46e5;
+  position: relative; overflow: hidden; padding-block: 20px; align-items: center;
+  border: 1px solid #e6e9f4; border-radius: 18px; background: #fff;
+  box-shadow: 0 10px 30px -22px rgb(30 41 90 / .45);
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.dash .kui-scheme--light main section > h2 + div > div:has(> div > h3):hover { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 18px 34px -22px var(--c); }
+.dash .kui-scheme--light main section > h2 + div > div:has(> div > h3)::before {
+  content: '●'; flex: none; display: grid; place-items: center; width: 46px; height: 46px; margin-right: 12px;
+  border-radius: 14px; font-size: 20px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, white);
+}
+.dash .kui-scheme--light main section > h2 + div > div:has(> div > h3) > div:first-of-type { flex: 1; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/posts']) { --c: #e8590c; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/posts'])::before { content: '✎'; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/projects'])::before { content: '▣'; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/experience']) { --c: #0d9488; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/experience'])::before { content: '◷'; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/skills']) { --c: #7c3aed; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/skills'])::before { content: '★'; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/profile']) { --c: #0284c7; }
+.dash .kui-scheme--light main section div:has(> div > h3 a[href$='/profile'])::before { content: '☺'; }
+
+/* form, tabel, tombol */
+.dash .kui-scheme--light main button, .dash .kui-scheme--light main a[role='button'] { border-radius: 10px; }
+.dash .kui-scheme--light [role='grid'] { background: #fff; border-radius: 14px; }
+.dash .kui-scheme--light [role='columnheader'] { background: #eef1ff; }
+.dash .kui-scheme--light [role='row']:hover [role='rowheader'], .dash .kui-scheme--light [role='row']:hover [role='gridcell'] { background: #f6f7ff; }
+
+/* jarak antar kartu dan kontras isian */
+.dash .kui-scheme--light main section > h2 + div:has(h3) { grid-auto-rows: auto; gap: 16px; margin-top: 12px; }
+.dash .kui-scheme--light main section:has(h3) { margin-bottom: 12px; }
+.dash .kui-scheme--light nav a[aria-current='page'] { margin-inline: 8px; padding-inline-start: 16px; }
+.dash .kui-scheme--light [role='grid'] [role='row'] { background-color: #fff; }
+/* bingkai isian digambar oleh elemen presentation, jadi warnanya diberikan di sana */
+.dash .kui-scheme--light main [role='presentation'] { background-color: #fff; border-radius: 10px; }
+
+/* form tambah dan edit: tiap isian jadi kartu */
+.dash:is([data-path*='/item/'], [data-path$='/create'], [data-path*='/singleton/']) .kui-scheme--light main [data-scrollable='true'] > div { max-width: 1100px; margin-inline: auto; }
+.dash:is([data-path*='/item/'], [data-path$='/create'], [data-path*='/singleton/']) .kui-scheme--light main [data-scrollable='true'] > div > div { gap: 16px; }
+.dash:is([data-path*='/item/'], [data-path$='/create'], [data-path*='/singleton/']) .kui-scheme--light main [data-scrollable='true'] > div > div > div { min-width: 0; padding: 18px 20px; border: 1px solid #e6e9f4; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px -24px rgb(30 41 90 / .45); }
+.dash:is([data-path*='/item/'], [data-path$='/create'], [data-path*='/singleton/']) .kui-scheme--light main [data-scrollable='true'] > div [contenteditable='true'] { min-height: 220px; }
+
+/* artikel: enam kolom, bahasa berdampingan */
+@media (min-width: 900px) {
+  .dash:is([data-path*='/collection/posts/item/'], [data-path$='/collection/posts/create']) .kui-scheme--light main [data-scrollable='true'] > div > div { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dash:is([data-path*='/collection/posts/item/'], [data-path$='/collection/posts/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div { grid-column: span 6; }
+  .dash:is([data-path*='/collection/posts/item/'], [data-path$='/collection/posts/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(8)) { grid-column: span 2; }
+  .dash:is([data-path*='/collection/posts/item/'], [data-path$='/collection/posts/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:nth-child(7) { grid-column: span 4; }
+  .dash:is([data-path*='/collection/posts/item/'], [data-path$='/collection/posts/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(2), :nth-child(3)) [role='group'] > div:last-child { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .dash:is([data-path*='/collection/posts/item/'], [data-path$='/collection/posts/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(2), :nth-child(3)) [role='group'] > div:last-child > div { grid-column: auto; }
+}
+
+.dash .kui-scheme--light main div:has(> div > [contenteditable='true']) { background-color: #fff; }
+
+/* proyek: enam kolom, bahasa berdampingan */
+@media (min-width: 900px) {
+  .dash:is([data-path*='/collection/projects/item/'], [data-path$='/collection/projects/create']) .kui-scheme--light main [data-scrollable='true'] > div > div { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dash:is([data-path*='/collection/projects/item/'], [data-path$='/collection/projects/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div { grid-column: span 6; }
+  .dash:is([data-path*='/collection/projects/item/'], [data-path$='/collection/projects/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(9), :nth-child(10), :nth-child(11)) { grid-column: span 2; }
+  .dash:is([data-path*='/collection/projects/item/'], [data-path$='/collection/projects/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(13), :nth-child(14)) { grid-column: span 3; }
+  .dash:is([data-path*='/collection/projects/item/'], [data-path$='/collection/projects/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(3), :nth-child(4)) [role='group'] > div:last-child { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .dash:is([data-path*='/collection/projects/item/'], [data-path$='/collection/projects/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(3), :nth-child(4)) [role='group'] > div:last-child > div { grid-column: auto; }
+}
+
+/* profil */
+@media (min-width: 900px) {
+  .dash:is([data-path*='/singleton/profile']) .kui-scheme--light main [data-scrollable='true'] > div > div { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dash:is([data-path*='/singleton/profile']) .kui-scheme--light main [data-scrollable='true'] > div > div > div { grid-column: span 6; }
+  .dash:is([data-path*='/singleton/profile']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(8), :nth-child(9), :nth-child(10)) { grid-column: span 2; }
+  .dash:is([data-path*='/singleton/profile']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(2), :nth-child(4), :nth-child(6), :nth-child(7)) [role='group'] > div:last-child { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .dash:is([data-path*='/singleton/profile']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(2), :nth-child(4), :nth-child(6), :nth-child(7)) [role='group'] > div:last-child > div { grid-column: auto; }
+}
+
+/* pengalaman */
+@media (min-width: 900px) {
+  .dash:is([data-path*='/collection/experience/item/'], [data-path$='/collection/experience/create']) .kui-scheme--light main [data-scrollable='true'] > div > div { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dash:is([data-path*='/collection/experience/item/'], [data-path$='/collection/experience/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div { grid-column: span 6; }
+  .dash:is([data-path*='/collection/experience/item/'], [data-path$='/collection/experience/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(2), :nth-child(3), :nth-child(4)) { grid-column: span 2; }
+  .dash:is([data-path*='/collection/experience/item/'], [data-path$='/collection/experience/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(7), :nth-child(8)) { grid-column: span 3; }
+  .dash:is([data-path*='/collection/experience/item/'], [data-path$='/collection/experience/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(5), :nth-child(6), :nth-child(9)) [role='group'] > div:last-child { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .dash:is([data-path*='/collection/experience/item/'], [data-path$='/collection/experience/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(5), :nth-child(6), :nth-child(9)) [role='group'] > div:last-child > div { grid-column: auto; }
+}
+
+/* skills */
+@media (min-width: 900px) {
+  .dash:is([data-path*='/collection/skills/item/'], [data-path$='/collection/skills/create']) .kui-scheme--light main [data-scrollable='true'] > div > div { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dash:is([data-path*='/collection/skills/item/'], [data-path$='/collection/skills/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div { grid-column: span 6; }
+  .dash:is([data-path*='/collection/skills/item/'], [data-path$='/collection/skills/create']) .kui-scheme--light main [data-scrollable='true'] > div > div > div:is(:nth-child(2), :nth-child(3)) { grid-column: span 3; }
+}

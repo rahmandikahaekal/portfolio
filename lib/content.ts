@@ -34,11 +34,6 @@ export async function getExperience() {
   return all.map((e) => ({ slug: e.slug, ...e.entry })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
-export async function getServices() {
-  const all = await reader.collections.services.all();
-  return all.map((e) => ({ slug: e.slug, ...e.entry })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-}
-
 export async function getProject(slug: string) {
   return reader.collections.projects.read(slug, { resolveLinkedFiles: true });
 }

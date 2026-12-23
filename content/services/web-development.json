@@ -1,4 +1,0 @@
-{ "order": 1, "icon": "code",
-  "name": { "en": "Web Development", "id": "Pengembangan Web" },
-  "description": { "en": "Fast, maintainable websites and web apps built with modern tooling.", "id": "Website dan aplikasi web yang cepat dan mudah dirawat dengan tooling modern." },
-  "points": { "en": "Vue, Nuxt, React, Next.js\nCMS and dashboard setup\nPerformance and SEO basics", "id": "Vue, Nuxt, React, Next.js\nSetup CMS dan dashboard\nDasar performa dan SEO" } }

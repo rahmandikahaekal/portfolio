@@ -9,7 +9,7 @@
     "en": "Restaurant POS: transactions, payments, split bill, merge table and sales reports.",
     "id": "POS restoran: transaksi, pembayaran, split bill, merge table, dan laporan penjualan."
   },
-  "cover": "/images/projects/mealpos.jpg",
+  "cover": "/images/projects/mealpos/cover.jpg",
   "url": "https://mealpos.id/",
   "tags": [
     "Ruby on Rails",

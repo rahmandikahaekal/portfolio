@@ -10,14 +10,17 @@ const bi = {
       },
       { label }
     ),
-  doc: (label: string) =>
-    fields.object(
+  // images: folder gambar di dalam artikel/studi kasus (Keystatic menambahkan subfolder per entri)
+  doc: (label: string, images: string) => {
+    const options = { image: { directory: `public/images/${images}`, publicPath: `/images/${images}/` } };
+    return fields.object(
       {
-        en: fields.markdoc({ label: 'English' }),
-        id: fields.markdoc({ label: 'Indonesia' }),
+        en: fields.markdoc({ label: 'English', options }),
+        id: fields.markdoc({ label: 'Indonesia', options }),
       },
       { label }
-    ),
+    );
+  },
 };
 
 const isGithub = process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github';
@@ -26,7 +29,18 @@ export default config({
   storage: isGithub
     ? { kind: 'github', repo: { owner: 'rahmandikahaekal', name: 'portfolio' } }
     : { kind: 'local' },
-  ui: { brand: { name: 'Portfolio Dashboard' } },
+  ui: {
+    brand: {
+      name: 'Portfolio Dashboard',
+      mark: () => (
+        <span style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 9, background: 'linear-gradient(135deg,#4f46e5,#06b6d4)', color: '#fff', fontSize: 11, fontWeight: 800 }}>RH</span>
+      ),
+    },
+    navigation: {
+      Konten: ['posts', 'projects'],
+      Profil: ['profile', 'experience', 'skills'],
+    },
+  },
 
   singletons: {
     profile: singleton({
@@ -75,11 +89,6 @@ export default config({
           ],
           defaultValue: 'developer',
         }),
-        level: fields.integer({
-          label: 'Level (1–5)',
-          defaultValue: 3,
-          validation: { min: 1, max: 5 },
-        }),
       },
     }),
 
@@ -114,7 +123,7 @@ export default config({
         client: fields.text({ label: 'Klien / tempat (opsional)' }),
         period: fields.text({ label: 'Periode (mis. 2024–sekarang)' }),
         date: fields.date({ label: 'Tanggal (untuk urutan)' }),
-        body: bi.doc('Studi kasus (masalah, yang dikerjakan, hasil)'),
+        body: bi.doc('Studi kasus (masalah, yang dikerjakan, hasil)', 'projects'),
         work: fields.relationship({ label: 'Ambil dari pengalaman (opsional)', collection: 'experience' }),
         workShows: fields.select({
           label: 'Yang ditampilkan dari pengalaman itu',
@@ -153,30 +162,6 @@ export default config({
       },
     }),
 
-    services: collection({
-      label: 'Layanan',
-      slugField: 'title',
-      path: 'content/services/*',
-      format: { data: 'json' },
-      schema: {
-        title: fields.slug({ name: { label: 'Judul (internal)' } }),
-        order: fields.integer({ label: 'Urutan', defaultValue: 1 }),
-        icon: fields.select({
-          label: 'Ikon',
-          options: [
-            { label: 'Kode', value: 'code' },
-            { label: 'Video', value: 'video' },
-            { label: 'Desain', value: 'design' },
-            { label: 'Strategi', value: 'strategy' },
-          ],
-          defaultValue: 'code',
-        }),
-        name: bi.text('Nama layanan'),
-        description: bi.text('Deskripsi singkat', { multiline: true }),
-        points: bi.text('Poin-poin (satu per baris)', { multiline: true }),
-      },
-    }),
-
     posts: collection({
       label: 'Blog',
       slugField: 'title',
@@ -195,7 +180,7 @@ export default config({
         }),
         category: fields.text({ label: 'Kategori (mis. Web, Video)' }),
         readTime: fields.integer({ label: 'Menit baca', defaultValue: 5 }),
-        body: bi.doc('Isi artikel'),
+        body: bi.doc('Isi artikel', 'posts'),
       },
     }),
   },

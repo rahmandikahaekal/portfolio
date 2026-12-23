@@ -11,7 +11,7 @@ Mode lokal: dashboard menyimpan perubahan langsung ke folder `content/`. Lalu `g
 
 ## Mengelola konten (dashboard `/keystatic`)
 - **Profil** — nama, peran, tagline, tentang, foto, email, sosial media (EN + ID)
-- **Skills** — kelompok Developer / Video, level 1–5
+- **Skills** — kelompok Developer / Video
 - **Proyek** — kategori Developer / Video, gambar, link, tag; centang "Tampilkan di beranda"
 - **Blog** — tiap artikel punya isi EN dan ID; centang "Terbitkan" agar tampil. Jika terjemahan ID kosong, halaman ID menampilkan versi English.
 
