@@ -98,3 +98,9 @@ export function magnifyDock(dock: HTMLElement | null) {
     dock.removeEventListener('pointerleave', leave);
   };
 }
+
+/** Tanggal dan jam sekarang di zona waktu kota, bukan zona waktu pengunjung. */
+export function cityNow(now: Date, timeZone: string) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map((x) => [x.type, x.value]));
+  return { year: Number(p.year), month: Number(p.month) - 1, day: Number(p.day), date: `${p.day}-${p.month}-${p.year}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
+}

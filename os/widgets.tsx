@@ -4,7 +4,8 @@ import { Icon } from './icons';
 import { clock, SeekBar, tracks, usePlayer } from './player';
 import { youtubeSource } from './youtube';
 import { icon } from './data';
-import { useNow } from './hooks';
+import { cityNow, useNow } from './hooks';
+import { Calendar } from './calendar';
 import { useOS, widgetSpecs, type Box, type WidgetId } from './state';
 import { startDrag } from './hooks';
 
@@ -343,12 +344,6 @@ function Memo() {
 const prayers = [['Fajr', 'Subuh'], ['Dhuhr', 'Dzuhur'], ['Asr', 'Ashar'], ['Maghrib', 'Maghrib'], ['Isha', 'Isya']] as const;
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
-/** Tanggal dan jam sekarang di zona waktu kota, bukan zona waktu pengunjung. */
-function cityNow(now: Date, timeZone: string) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map((x) => [x.type, x.value]));
-  return { year: Number(p.year), month: Number(p.month) - 1, day: Number(p.day), date: `${p.day}-${p.month}-${p.year}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
-}
-
 function Prayer() {
   const { site: { city, lang } } = useOS();
   const now = useNow(5000);
@@ -381,37 +376,6 @@ function Prayer() {
           <p className="truncate text-[10px] text-white/55">{data.hijri} H · {city.tzLabel}</p>
         </>
       )}
-    </div>
-  );
-}
-
-function Calendar() {
-  const { site: { city, lang } } = useOS();
-  const now = useNow(30_000);
-  const [offset, setOffset] = useState(0);
-  if (!now) return null;
-  const locale = lang === 'id' ? 'id-ID' : 'en-GB';
-  const today = cityNow(now, city.tz);
-  const first = new Date(Date.UTC(today.year, today.month + offset, 1));
-  const days = new Date(Date.UTC(today.year, today.month + offset + 1, 0)).getUTCDate();
-  // 4 Januari 1970 jatuh pada hari Minggu
-  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(1970, 0, 4 + i)).toLocaleDateString(locale, { weekday: 'narrow', timeZone: 'UTC' }));
-  return (
-    <div className="flex h-full flex-col p-2.5 text-[#1d1d1f]">
-      <div className="flex items-center justify-between">
-        <button type="button" onClick={() => setOffset(0)} title={lang === 'id' ? 'Kembali ke hari ini' : 'Back to today'} className="text-[11px] font-bold uppercase text-[#e0352b]">{first.toLocaleDateString(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' })}</button>
-        <span className="flex gap-1 text-sm leading-none">
-          {[-1, 1].map((step) => <button key={step} type="button" aria-label={step < 0 ? 'Previous month' : 'Next month'} onClick={() => setOffset(offset + step)} className="h-5 w-5 rounded-full hover:bg-black/10">{step < 0 ? '‹' : '›'}</button>)}
-        </span>
-      </div>
-      <div className="mt-1 grid min-h-0 flex-1 grid-cols-7 content-between justify-items-center text-[10px] tabular-nums">
-        {weekdays.map((d, i) => <span key={i} className={`font-semibold ${i ? 'text-black/45' : 'text-[#e0352b]'}`}>{d}</span>)}
-        {Array.from({ length: first.getUTCDay() }, (_, i) => <span key={`gap${i}`} />)}
-        {Array.from({ length: days }, (_, i) => {
-          const current = !offset && i + 1 === today.day;
-          return <span key={i} aria-current={current ? 'date' : undefined} className={`grid h-[18px] w-[18px] place-items-center rounded-full ${current ? 'bg-[#e0352b] font-bold text-white' : (first.getUTCDay() + i) % 7 ? '' : 'text-[#e0352b]'}`}>{i + 1}</span>;
-        })}
-      </div>
     </div>
   );
 }
