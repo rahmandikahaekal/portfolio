@@ -1,6 +1,6 @@
 import '../globals.css';
 import './dashboard.css';
-import BlogRedirect from './_blog/redirect';
+import AdminRedirect from '../admin/_ui/redirect';
 import type { ReactNode } from 'react';
 
 export const metadata = { title: 'Dashboard', robots: { index: false, follow: false } };
@@ -16,7 +16,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </head>
       <body className="dash">
         {children}
-        <BlogRedirect />
+        <AdminRedirect />
       </body>
     </html>
   );

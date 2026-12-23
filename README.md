@@ -5,7 +5,7 @@ Next.js 16 + Tailwind 4 + Keystatic. Dua bahasa (English default, Bahasa Indones
 ## Menjalankan lokal
 ```bash
 npm install
-npm run dev        # situs: http://localhost:3000  | dashboard: http://localhost:3000/keystatic
+npm run dev        # situs: http://localhost:3000  | dashboard: http://localhost:3000/admin
 ```
 Mode lokal: dashboard menyimpan perubahan langsung ke folder `content/`. Lalu `git commit` + `git push`.
 
@@ -17,6 +17,9 @@ Mode lokal: dashboard menyimpan perubahan langsung ke folder `content/`. Lalu `g
 
 ## Deploy
 Situs di-host di Netlify (project `rahmandika-portfolio`) dan terhubung ke branch `main`: setiap push, termasuk commit dari dashboard `/keystatic`, otomatis membangun dan men-deploy ulang.
+
+## Password dashboard
+`/admin` dan `/keystatic` dikunci dengan env var `ADMIN_PASSWORD` (lokal: di `.env`, produksi: Netlify → Environment variables). Tanpa variabel itu dashboard terkunci. Pakai password yang panjang dan unik.
 
 ## Dashboard di produksi (edit dari browser, tanpa laptop)
 1. Deploy ke Vercel (import repo ini).
