@@ -115,6 +115,15 @@ export default config({
         period: fields.text({ label: 'Periode (mis. 2024–sekarang)' }),
         date: fields.date({ label: 'Tanggal (untuk urutan)' }),
         body: bi.doc('Studi kasus (masalah, yang dikerjakan, hasil)'),
+        work: fields.relationship({ label: 'Ambil dari pengalaman (opsional)', collection: 'experience' }),
+        workShows: fields.select({
+          label: 'Yang ditampilkan dari pengalaman itu',
+          options: [
+            { label: 'Peran & pekerjaan', value: 'role' },
+            { label: 'Semua media', value: 'media' },
+          ],
+          defaultValue: 'role',
+        }),
       },
     }),
 
@@ -130,6 +139,17 @@ export default config({
         company: fields.text({ label: 'Perusahaan / klien' }),
         role: bi.text('Peran'),
         summary: bi.text('Ringkasan', { multiline: true }),
+        type: fields.text({ label: 'Jenis pekerjaan (opsional)' }),
+        location: fields.text({ label: 'Lokasi (opsional)' }),
+        description: bi.text('Deskripsi lengkap', { multiline: true }),
+        media: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Judul' }),
+            image: fields.image({ label: 'Gambar (opsional)', directory: 'public/images/experience', publicPath: '/images/experience/' }),
+            url: fields.url({ label: 'Link (opsional)' }),
+          }),
+          { label: 'Media', itemLabel: (p) => p.fields.title.value }
+        ),
       },
     }),
 

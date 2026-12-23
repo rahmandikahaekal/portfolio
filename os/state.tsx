@@ -12,6 +12,7 @@ export const walls = [
 export const widgetSpecs = {
   github: { name: 'GitHub', w: 196, h: 196 }, weather: { name: 'Weather', w: 186, h: 186 }, clock: { name: 'Clock', w: 186, h: 186 },
   profile: { name: 'Profile', w: 186, h: 196 }, music: { name: 'Music', w: 394, h: 214 }, pinned: { name: 'Pinned Work', w: 366, h: 192 }, memo: { name: 'Quick Memo', w: 366, h: 170 },
+  prayer: { name: 'Prayer Times', w: 196, h: 196 }, calendar: { name: 'Calendar', w: 186, h: 196 },
 } as const;
 export type WidgetId = keyof typeof widgetSpecs;
 export type Box = { x: number; y: number; w: number; h: number };

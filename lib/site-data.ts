@@ -39,7 +39,7 @@ export async function getSiteData(lang: Locale): Promise<Site> {
       const full = await getProject(p.slug);
       return {
         slug: p.slug, title: t(p.name, lang), summary: t(p.summary, lang), year: p.period || (p.date ?? '').slice(0, 4),
-        role: p.category === 'video' ? 'Video Creator' : 'Developer', client: p.client, category: p.category,
+        role: p.category === 'video' ? 'Video Creator' : 'Developer', work: p.work, workShows: p.workShows, client: p.client, category: p.category,
         url: p.url, tags: [...p.tags], featured: p.featured, cover: p.cover, body: full ? html(full.body as never) : '',
       };
     })),
@@ -47,7 +47,10 @@ export async function getSiteData(lang: Locale): Promise<Site> {
       const full = await getPost(p.slug);
       return { slug: p.slug, title: t(p.heading, lang), excerpt: t(p.excerpt, lang), date: p.date ?? '', category: p.category, cover: p.cover, body: full ? html(full.body as never) : '' };
     })),
-    experience: experience.map((e) => ({ company: e.company, period: e.period, role: t(e.role, lang), summary: t(e.summary, lang) })),
+    experience: experience.map((e) => ({
+      slug: e.slug, company: e.company, period: e.period, role: t(e.role, lang), summary: t(e.summary, lang),
+      type: e.type, location: e.location, description: t(e.description, lang), media: e.media.map((m) => ({ ...m })),
+    })),
     // file skill tidak menyimpan nama, jadi turunkan dari nama file
     skills: skills.map((s) => ({ name: s.name || s.slug.replace(/(^|-)(\w)/g, (_, d, c) => (d ? ' ' : '') + c.toUpperCase()), group: s.group })),
   };

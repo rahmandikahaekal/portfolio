@@ -1,16 +1,16 @@
 {
   "name": "Rahmandika Haekal",
   "role": {
-    "en": "Developer & Video Creator",
-    "id": "Developer & Kreator Video"
+    "en": "Full Stack Web Developer",
+    "id": "Full Stack Web Developer"
   },
   "tagline": {
-    "en": "I build web products and produce videos that explain them.",
-    "id": "Saya membangun produk web dan membuat video yang menjelaskannya."
+    "en": "Ruby on Rails & Vue.js. Building scalable web applications.",
+    "id": "Ruby on Rails & Vue.js. Membangun aplikasi web yang scalable."
   },
   "about": {
-    "en": "Replace this text from the dashboard (/keystatic) with your own story.",
-    "id": "Ganti teks ini lewat dashboard (/keystatic) dengan cerita Anda sendiri."
+    "en": "I'm a Full Stack Web Developer building web applications since mid-2019: interface design, backend development, API integration, maintenance and optimization. I use Ruby on Rails, Vue.js, JavaScript, HTML and CSS, and have worked on systems for travel technology (MuslimPergi), point of sale (MealPOS) and education management (Penailmu).",
+    "id": "Saya Full Stack Web Developer yang sejak pertengahan 2019 mengembangkan aplikasi web: perancangan antarmuka, backend, integrasi API, hingga pemeliharaan dan optimasi. Saya memakai Ruby on Rails, Vue.js, JavaScript, HTML, dan CSS, dan terlibat dalam sistem travel technology (MuslimPergi), point of sale (MealPOS), serta manajemen pendidikan (Penailmu)."
   },
   "photo": "/images/profile/photo.jpg",
   "email": "",
@@ -19,9 +19,13 @@
     {
       "label": "GitHub",
       "url": "https://github.com/rahmandikahaekal"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/rahmandikahaekal/"
     }
   ],
-  "location": "Indonesia",
+  "location": "Jawa Tengah, Indonesia",
   "showBadge": true,
   "badge": {
     "en": "Open for freelance & collaboration",

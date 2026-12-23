@@ -1,0 +1,127 @@
+{
+  "title": "Full Stack Developer – MuslimPergi",
+  "period": "Feb 2024–Now",
+  "order": 2,
+  "company": "MuslimPergi",
+  "role": {
+    "en": "Full Stack Developer",
+    "id": "Full Stack Developer"
+  },
+  "summary": {
+    "en": "Umrah, Hajj and tour management platform: booking, invoices, payments, pilgrim management, REST APIs, travel website themes, performance and SEO.",
+    "id": "Platform manajemen travel Umrah, Haji, dan Tour: booking, invoice, pembayaran, manajemen jamaah, REST API, tema website travel, performa, dan SEO."
+  },
+  "type": "Wiraswasta",
+  "location": "Surakarta, Jawa Tengah",
+  "description": {
+    "en": "Developing and maintaining an Umrah, Hajj and tour travel management platform.\n\n• Developing booking, invoice, payment and pilgrim management features\n• Building and integrating REST APIs, including feedback, Siskopatuh pilgrim profile card printing and itinerary printing\n• Building travel website themes (master theme) for MuslimPergi partner agencies\n• Debugging and testing pages and the departure package booking flow\n• Optimizing website performance and SEO\n• Collaborating with the backend team on other MuslimPergi business units",
+    "id": "Mengembangkan dan memelihara platform manajemen travel Umrah, Haji, dan Tour.\n\n• Mengembangkan fitur booking, invoice, pembayaran, dan manajemen jamaah\n• Membuat dan mengintegrasikan REST API, termasuk feedback, cetak profile card Siskopatuh jamaah, dan cetak itinerary\n• Membuat tema website travel (master theme) untuk biro travel mitra MuslimPergi\n• Melakukan debugging dan testing pada tampilan serta alur booking paket keberangkatan\n• Mengoptimalkan performa dan SEO website\n• Berkolaborasi dengan tim backend untuk mengembangkan unit bisnis lain di MuslimPergi"
+  },
+  "media": [
+    {
+      "title": "Theme Travel MuslimPergi – Homepage Emas (Desktop & Mobile)",
+      "image": "/images/experience/home-emas-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Homepage Emas (Tampilan Halaman)",
+      "image": "/images/experience/home-emas-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Detail Paket Umrah Emas (Desktop & Mobile)",
+      "image": "/images/experience/paket-emas-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Detail Paket Umrah Emas (Tampilan Halaman)",
+      "image": "/images/experience/paket-emas-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Booking Online Emas (Desktop & Mobile)",
+      "image": "/images/experience/book-emas-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Booking Online Emas (Tampilan Halaman)",
+      "image": "/images/experience/book-emas-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Homepage Biru (Desktop & Mobile)",
+      "image": "/images/experience/home-biru-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Homepage Biru (Tampilan Halaman)",
+      "image": "/images/experience/home-biru-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Detail Paket Umrah Biru (Desktop & Mobile)",
+      "image": "/images/experience/paket-biru-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Detail Paket Umrah Biru (Tampilan Halaman)",
+      "image": "/images/experience/paket-biru-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Booking Online Biru (Desktop & Mobile)",
+      "image": "/images/experience/book-biru-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Booking Online Biru (Tampilan Halaman)",
+      "image": "/images/experience/book-biru-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Homepage Merah (Desktop & Mobile)",
+      "image": "/images/experience/home-merah-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Homepage Merah (Tampilan Halaman)",
+      "image": "/images/experience/home-merah-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Detail Paket Umrah Merah (Desktop & Mobile)",
+      "image": "/images/experience/paket-merah-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Detail Paket Umrah Merah (Tampilan Halaman)",
+      "image": "/images/experience/paket-merah-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Booking Online Merah (Desktop & Mobile)",
+      "image": "/images/experience/book-merah-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Booking Online Merah (Tampilan Halaman)",
+      "image": "/images/experience/book-merah-b.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Homepage Toska (Desktop & Mobile)",
+      "image": "/images/experience/home-toska-a.jpg",
+      "url": null
+    },
+    {
+      "title": "Theme Travel MuslimPergi – Homepage Toska (Tampilan Halaman)",
+      "image": "/images/experience/home-toska-b.jpg",
+      "url": null
+    },
+    {
+      "title": "MuslimPergi – Sistem Manajemen Travel Umrah & Haji",
+      "image": null,
+      "url": "https://muslimpergi.com/"
+    }
+  ]
+}

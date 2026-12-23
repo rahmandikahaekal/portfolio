@@ -5,9 +5,9 @@ export type Site = {
   city: { name: string; short: string; lat: number; lon: number; tz: string; tzLabel: string };
   github: string; githubUser: string; linkedin: string; repo: string;
   contributions: { total: number; days: { date: string; level: number }[] } | null;
-  projects: { slug: string; title: string; summary: string; year: string; role: string; client: string; category: string; url: string | null; tags: string[]; featured: boolean; cover: string | null; body: string }[];
+  projects: { slug: string; title: string; summary: string; year: string; role: string; client: string; category: string; url: string | null; tags: string[]; featured: boolean; cover: string | null; body: string; work: string | null; workShows: 'role' | 'media' }[];
   posts: { slug: string; title: string; excerpt: string; date: string; category: string; cover: string | null; body: string }[];
-  experience: { company: string; period: string; role: string; summary: string }[];
+  experience: { slug: string; company: string; period: string; role: string; summary: string; type: string; location: string; description: string; media: { title: string; image: string | null; url: string | null }[] }[];
   skills: { name: string; group: string }[];
 };
 

@@ -28,7 +28,7 @@ Hanya akun GitHub dengan akses tulis ke repo yang bisa menyimpan perubahan.
 
 ## Tampilan desktop
 - `os/` — menu bar, dock, jendela, widget, dan aplikasi; konten dari Keystatic lewat `lib/site-data.ts`.
-- Kota widget cuaca dan jam: `lib/site-data.ts`.
+- Kota widget cuaca, jam, jadwal sholat, dan kalender: `lib/site-data.ts`. Jadwal sholat dari API Aladhan (metode Kementerian Agama RI).
 - Live wallpaper YouTube bawaan: `os/youtube.tsx`. Pengunjung juga bisa menempel link sendiri di System Settings → Wallpaper.
 - Playlist YouTube bawaan: `defaultPlaylist` di `os/youtube.tsx`. Pengunjung juga bisa menempel link sendiri lewat tombol daftar di widget musik.
 - Lagu: file di `public/audio/`, daftarnya di `os/player.tsx`.

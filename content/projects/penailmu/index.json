@@ -1,0 +1,19 @@
+{
+  "title": "Penailmu",
+  "category": "developer",
+  "name": {
+    "en": "Penailmu – School Management System",
+    "id": "Penailmu – Sistem Manajemen Sekolah"
+  },
+  "summary": {
+    "en": "A system for school needs, including tuition payments and student administration.",
+    "id": "Sistem untuk kebutuhan sekolah, termasuk pembayaran SPP dan administrasi siswa."
+  },
+  "cover": null,
+  "url": "https://penailmu.com/",
+  "tags": [],
+  "featured": false,
+  "client": "",
+  "period": "",
+  "date": null
+}

@@ -5,6 +5,7 @@ import Finder from './finder';
 import Settings from './settings';
 import { widgetViews } from './widgets';
 import { useOS } from './state';
+import { Experience } from './experience';
 
 /* eslint-disable @next/next/no-img-element */
 const Img = ({ name, size }: { name: string; size: number }) => <img src={icon(name)} alt="" width={size} height={size} draggable={false} />;
@@ -60,7 +61,6 @@ function Contacts() {
     ...(site.email ? [['email', <a key="e" href={`mailto:${site.email}`} className="text-[#0a84ff]">{site.email}</a>] as [string, ReactNode]] : []),
     ...(site.github ? [['GitHub', <a key="g" href={site.github} target="_blank" rel="noopener noreferrer" className="text-[#0a84ff]">@{site.githubUser} ↗</a>] as [string, ReactNode]] : []),
     ...(site.linkedin ? [['LinkedIn', <a key="l" href={site.linkedin} target="_blank" rel="noopener noreferrer" className="text-[#0a84ff]">Profile ↗</a>] as [string, ReactNode]] : []),
-    ['note', <span key="n" className="whitespace-pre-line">{site.about}</span>],
   ];
   return (
     <div className="mx-auto max-w-xl p-6">
@@ -76,12 +76,9 @@ function Contacts() {
         {rows.flatMap(([k, v]) => [<dt key={`${k}t`} className="text-right opacity-50">{k}</dt>, <dd key={`${k}d`}>{v}</dd>])}
       </dl>
       <h2 className="mt-6 text-xs font-bold uppercase opacity-50">Experience</h2>
-      {site.experience.map((e) => (
-        <div key={e.company} className="mt-2 rounded-xl border border-line p-3 text-[13px]">
-          <p className="flex justify-between font-semibold"><span>{e.role}</span><span className="font-normal opacity-60">{e.period}</span></p>
-          <p className="text-[#0a84ff]">{e.company}</p><p className="opacity-70">{e.summary}</p>
-        </div>
-      ))}
+      <Experience jobs={site.experience} />
+      <h2 className="mt-6 text-xs font-bold uppercase opacity-50">About</h2>
+      <p className="mt-2 whitespace-pre-line text-[13px] leading-6">{site.about}</p>
     </div>
   );
 }
@@ -90,7 +87,7 @@ function Notes() {
   const { site, memo, setMemo } = useOS();
   const notes = [
     { id: 'hello', title: 'Hello 👋', body: `${site.tagline}\n\n${site.about}` },
-    ...site.experience.map((e) => ({ id: e.company, title: e.company, body: `${e.role} · ${e.period}\n\n${e.summary}` })),
+    ...site.experience.map((e) => ({ id: e.slug, title: `${e.role} · ${e.company}`, body: `${e.role} · ${e.period}\n\n${e.description || e.summary}` })),
     { id: 'skills', title: 'Skills', body: site.skills.map((s) => `☐ ${s.name}`).join('\n') },
     { id: 'scratch', title: 'Scratchpad', body: '' },
   ];
@@ -198,7 +195,7 @@ function CV() {
         <p className="mt-2">{site.about || site.tagline}</p>
         <p className="mt-2 text-xs opacity-60">{[site.location, site.email, site.github, site.linkedin].filter(Boolean).join(' · ')}</p>
         <h2 className={h}>Experience</h2>
-        {site.experience.map((e) => <p key={e.company} className="mt-3"><b>{e.role}</b> · {e.company} <span className="opacity-60">({e.period})</span><br />{e.summary}</p>)}
+        {site.experience.map((e) => <p key={e.slug} className="mt-3"><b>{e.role}</b> · {e.company} <span className="opacity-60">({e.period})</span><br />{e.summary}</p>)}
         <h2 className={h}>Selected projects</h2>
         {site.projects.map((p) => <p key={p.slug} className="mt-3"><b>{p.title}</b> <span className="opacity-60">({p.year})</span><br />{p.summary}</p>)}
         <h2 className={h}>Skills</h2>

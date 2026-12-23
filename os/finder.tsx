@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { icon, type Site } from './data';
 import { Icon, type IconName } from './icons';
 import { load, save, useOS } from './state';
+import { Gallery } from './experience';
 
 /* eslint-disable @next/next/no-img-element */
 type Project = Site['projects'][number];
@@ -14,6 +15,7 @@ function CaseStudy({ p }: { p: Project }) {
   const { site, open } = useOS();
   const at = site.projects.findIndex((x) => x.slug === p.slug);
   const near = [site.projects[at - 1], site.projects[at + 1]];
+  const job = site.experience.find((e) => e.slug === p.work);
   return (
     <div className="flex h-full flex-col">
       <div data-handle className="flex h-12 shrink-0 items-center justify-between border-b border-line pl-[84px] pr-4 text-xs">
@@ -23,7 +25,7 @@ function CaseStudy({ p }: { p: Project }) {
       <article className="mx-auto w-full max-w-3xl flex-1 overflow-auto p-6">
         <div className="grid gap-5 border-b border-line pb-5 md:grid-cols-[1fr_12rem]">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-[#0a84ff]">{p.year} / {p.role}</p>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#0a84ff]">{p.year} / {job && p.workShows === 'role' ? job.role : p.role}</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">{p.title}</h1>
             <p className="mt-2 opacity-70">{p.summary}</p>
           </div>
@@ -33,6 +35,16 @@ function CaseStudy({ p }: { p: Project }) {
         </div>
         {p.cover ? <img src={p.cover} alt="" className="mt-5 w-full rounded-xl" /> : <div className="mt-5 grid aspect-[16/7] place-items-center rounded-xl bg-gradient-to-br from-[#111827] to-[#0a3d8f] font-serif text-6xl text-white">{p.title[0]}</div>}
         <div className="prose-md" dangerouslySetInnerHTML={{ __html: p.body }} />
+        {job && p.workShows === 'role' && (
+          <section className="mt-5 rounded-xl border border-line p-4 text-sm">
+            <h2 className="font-mono text-[10px] uppercase opacity-50">My role</h2>
+            <p className="mt-1 font-semibold">{job.role}</p>
+            <p className="text-xs opacity-60">{[job.period, job.type, job.location].filter(Boolean).join(' · ')}</p>
+            <p className="mt-3 whitespace-pre-line leading-6 opacity-80">{job.description || job.summary}</p>
+          </section>
+        )}
+        {job && p.workShows === 'media' && <Gallery media={job.media} />}
+        {job && p.workShows === 'role' && <h2 className="mt-5 font-mono text-[10px] uppercase opacity-50">Skills</h2>}
         <p className="mt-4 flex flex-wrap gap-1.5">{p.tags.map((t) => <span key={t} className="rounded-md border border-line px-2 py-0.5 text-xs">{t}</span>)}</p>
         {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 inline-block">Visit project ↗</a>}
         <nav className="mt-6 flex justify-between border-t border-line pt-4 text-sm">
@@ -101,7 +113,7 @@ export default function Finder({ slug }: { slug?: string }) {
             <button type="button" aria-label="Forward" disabled={past.at === past.views.length - 1} onClick={() => setPast({ ...past, at: past.at + 1 })} className="tool w-8"><Icon name="forward" /></button>
           </span>
           <h2 className="min-w-0 flex-1 truncate text-[15px] font-bold">{title}</h2>
-          {query !== null && <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setQuery(null)} placeholder="Search" aria-label="Search projects" className="field !w-40" />}
+          {query !== null && <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setQuery(null); } }} placeholder="Search" aria-label="Search projects" className="field !w-40" />}
           <span className="toolset">
             <button type="button" aria-label="Search" aria-pressed={query !== null} onClick={() => setQuery(query === null ? '' : null)} className="tool w-8"><Icon name="search" /></button>
           </span>

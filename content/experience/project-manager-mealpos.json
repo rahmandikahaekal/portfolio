@@ -1,0 +1,27 @@
+{
+  "title": "Project Manager – MealPOS – MuslimPergi",
+  "period": "Nov 2024–Now",
+  "order": 1,
+  "company": "MuslimPergi",
+  "role": {
+    "en": "Project Manager – MealPOS",
+    "id": "Project Manager – MealPOS"
+  },
+  "summary": {
+    "en": "Leading MealPOS, a restaurant Point of Sale app. Built all features: transactions, payments, split bill, merge table and sales reports.",
+    "id": "Memegang proyek MealPOS, aplikasi Point of Sale restoran. Mengerjakan seluruh fitur: transaksi, pembayaran, split bill, merge table, dan laporan penjualan."
+  },
+  "type": "Purnawaktu",
+  "location": "",
+  "description": {
+    "en": "Leading MealPOS, MuslimPergi's restaurant Point of Sale app, since 12 November 2024.\n\n• Built all application features: transactions, payments, split bill, merge table and sales reports\n\nhttps://mealpos.id/",
+    "id": "Memegang proyek MealPOS, aplikasi Point of Sale restoran dari MuslimPergi, sejak 12 November 2024.\n\n• Mengerjakan seluruh fitur aplikasi: transaksi, pembayaran, split bill, merge table, dan laporan penjualan\n\nhttps://mealpos.id/"
+  },
+  "media": [
+    {
+      "title": "MealPOS – Aplikasi Point of Sale Restoran",
+      "image": "/images/experience/mealpos.jpg",
+      "url": "https://mealpos.id/"
+    }
+  ]
+}

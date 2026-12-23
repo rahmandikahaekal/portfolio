@@ -1,0 +1,14 @@
+{
+  "title": "Frontend Developer – PT. Mahkota Giri Suprana",
+  "period": "Dec 2022–Oct 2023",
+  "order": 3,
+  "company": "PT. Mahkota Giri Suprana",
+  "role": {
+    "en": "Frontend Developer",
+    "id": "Frontend Developer"
+  },
+  "summary": {
+    "en": "Built the UI of an ERP software dashboard with JavaScript, Vue.js and HTML, and supported the dashboard revamp project.",
+    "id": "Membuat antarmuka dashboard ERP dengan JavaScript, Vue.js, dan HTML, serta membantu proyek revamp dashboard."
+  }
+}

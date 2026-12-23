@@ -1,0 +1,23 @@
+{
+  "title": "MealPOS",
+  "category": "developer",
+  "name": {
+    "en": "MealPOS – Restaurant Point of Sale",
+    "id": "MealPOS – Aplikasi Point of Sale Restoran"
+  },
+  "summary": {
+    "en": "Restaurant POS: transactions, payments, split bill, merge table and sales reports.",
+    "id": "POS restoran: transaksi, pembayaran, split bill, merge table, dan laporan penjualan."
+  },
+  "cover": "/images/projects/mealpos.jpg",
+  "url": "https://mealpos.id/",
+  "tags": [
+    "Ruby on Rails",
+    "Vue.js",
+    "PostgreSQL"
+  ],
+  "featured": true,
+  "client": "MuslimPergi",
+  "period": "2024–now",
+  "date": "2024-11-12"
+}

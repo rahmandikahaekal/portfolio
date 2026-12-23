@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import AppView from './apps';
 import { apps, fromPath, icon, routes, type AppId, type Site } from './data';
-import { startDrag, useNow, usePresence, useViewport } from './hooks';
+import { startDrag, useNow, usePresence, useViewport, magnifyDock } from './hooks';
 import { Icon } from './icons';
 import { PlayerCard, PlayerProvider, usePlayer } from './player';
 import { Control, Launcher, Notifications, Spotlight, Tour } from './panels';
@@ -163,11 +163,17 @@ export default function Desktop({ site }: { site: Site }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPanel('spotlight'); }
-      if (e.key === 'Escape') { setPanel(null); setMenu(null); }
+      if (e.key !== 'Escape' || e.defaultPrevented || e.repeat) return;
+      // gambar yang diperbesar ditutup oleh <dialog> sendiri
+      if (document.querySelector('dialog[open]')) return;
+      if (panel || menu) { setPanel(null); setMenu(null); return; }
+      if (tour !== null) return endTour();
+      const front = wins.filter((w) => !w.min && !w.closing).sort((a, b) => b.z - a.z)[0];
+      if (front) close(front.app);
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
-  }, []);
+  });
 
   const spot = usePresence(panel === 'spotlight' ? true : null);
   const control = usePresence(panel === 'control' ? true : null);
@@ -310,7 +316,7 @@ export default function Desktop({ site }: { site: Site }) {
 
         {!wins.some((w) => w.max && !w.min && !w.closing) && (
           <nav data-dock aria-label="Dock" className="absolute inset-x-0 bottom-2 z-[900] flex justify-center px-2">
-            <ul data-tour="dock" className="dock">
+            <ul ref={magnifyDock} data-tour="dock" className="dock">
               {appDock('finder')}
               {dockButton('Apps', 'apps', () => toggle('apps'))}
               {(mobile ? (['safari', 'contacts', 'mail'] as AppId[]) : (['safari', 'contacts', 'blog', 'notes', 'terminal', 'mail', 'settings'] as AppId[])).map(appDock)}

@@ -340,6 +340,82 @@ function Memo() {
   );
 }
 
+const prayers = [['Fajr', 'Subuh'], ['Dhuhr', 'Dzuhur'], ['Asr', 'Ashar'], ['Maghrib', 'Maghrib'], ['Isha', 'Isya']] as const;
+const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+
+/** Tanggal dan jam sekarang di zona waktu kota, bukan zona waktu pengunjung. */
+function cityNow(now: Date, timeZone: string) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map((x) => [x.type, x.value]));
+  return { year: Number(p.year), month: Number(p.month) - 1, day: Number(p.day), date: `${p.day}-${p.month}-${p.year}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
+}
+
+function Prayer() {
+  const { site: { city, lang } } = useOS();
+  const now = useNow(5000);
+  const today = now && cityNow(now, city.tz);
+  const date = today?.date;
+  const [data, setData] = useState<{ times: Record<string, string>; hijri: string } | null>();
+  useEffect(() => {
+    if (!date) return;
+    // method 20 = Kementerian Agama RI
+    fetch(`https://api.aladhan.com/v1/timings/${date}?latitude=${city.lat}&longitude=${city.lon}&method=20&timezonestring=${encodeURIComponent(city.tz)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(({ data: d }) => setData({ times: d.timings, hijri: `${d.date.hijri.day} ${d.date.hijri.month.en} ${d.date.hijri.year}` }))
+      .catch(() => setData(null));
+  }, [city, date]);
+  const id = lang === 'id';
+  const next = data && today ? prayers.find(([key]) => minutes(data.times[key]) > today.minutes) ?? prayers[0] : null;
+  // setelah Isya, hitung mundur ke Subuh besok
+  const left = next && data && today ? (minutes(data.times[next[0]]) - today.minutes + 1440) % 1440 : 0;
+  return (
+    <div className="flex h-full flex-col p-3 text-white">
+      <p className="flex items-baseline justify-between gap-2 text-[11px]">
+        <b>{id ? 'Jadwal Sholat' : 'Prayer Times'}</b><span className="text-white/65">{city.name}</span>
+      </p>
+      {!data || !next ? <p className="m-auto text-xs text-white/70">{data === null ? (id ? 'Tidak tersedia' : 'Unavailable') : (id ? 'Memuat…' : 'Loading…')}</p> : (
+        <>
+          <p className="mt-0.5 truncate text-[10px] text-[#ffe08a]">{next[id ? 1 : 0]} {id ? 'dalam' : 'in'} {left >= 60 && `${Math.floor(left / 60)}${id ? 'j' : 'h'} `}{left % 60}m</p>
+          <ul className="my-auto text-xs tabular-nums">
+            {prayers.map((p) => <li key={p[0]} aria-current={p === next || undefined} className={`flex justify-between rounded-md px-1.5 py-[2px] ${p === next ? 'bg-white/20 font-bold' : 'text-white/85'}`}><span>{p[id ? 1 : 0]}</span><span>{data.times[p[0]]}</span></li>)}
+          </ul>
+          <p className="truncate text-[10px] text-white/55">{data.hijri} H · {city.tzLabel}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Calendar() {
+  const { site: { city, lang } } = useOS();
+  const now = useNow(30_000);
+  const [offset, setOffset] = useState(0);
+  if (!now) return null;
+  const locale = lang === 'id' ? 'id-ID' : 'en-GB';
+  const today = cityNow(now, city.tz);
+  const first = new Date(Date.UTC(today.year, today.month + offset, 1));
+  const days = new Date(Date.UTC(today.year, today.month + offset + 1, 0)).getUTCDate();
+  // 4 Januari 1970 jatuh pada hari Minggu
+  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(1970, 0, 4 + i)).toLocaleDateString(locale, { weekday: 'narrow', timeZone: 'UTC' }));
+  return (
+    <div className="flex h-full flex-col p-2.5 text-[#1d1d1f]">
+      <div className="flex items-center justify-between">
+        <button type="button" onClick={() => setOffset(0)} title={lang === 'id' ? 'Kembali ke hari ini' : 'Back to today'} className="text-[11px] font-bold uppercase text-[#e0352b]">{first.toLocaleDateString(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' })}</button>
+        <span className="flex gap-1 text-sm leading-none">
+          {[-1, 1].map((step) => <button key={step} type="button" aria-label={step < 0 ? 'Previous month' : 'Next month'} onClick={() => setOffset(offset + step)} className="h-5 w-5 rounded-full hover:bg-black/10">{step < 0 ? '‹' : '›'}</button>)}
+        </span>
+      </div>
+      <div className="mt-1 grid min-h-0 flex-1 grid-cols-7 content-between justify-items-center text-[10px] tabular-nums">
+        {weekdays.map((d, i) => <span key={i} className={`font-semibold ${i ? 'text-black/45' : 'text-[#e0352b]'}`}>{d}</span>)}
+        {Array.from({ length: first.getUTCDay() }, (_, i) => <span key={`gap${i}`} />)}
+        {Array.from({ length: days }, (_, i) => {
+          const current = !offset && i + 1 === today.day;
+          return <span key={i} aria-current={current ? 'date' : undefined} className={`grid h-[18px] w-[18px] place-items-center rounded-full ${current ? 'bg-[#e0352b] font-bold text-white' : (first.getUTCDay() + i) % 7 ? '' : 'text-[#e0352b]'}`}>{i + 1}</span>;
+        })}
+      </div>
+    </div>
+  );
+}
+
 export const widgetViews: Record<WidgetId, { view: () => ReactNode; className: string }> = {
   github: { view: Github, className: 'bg-[#0d1117]' },
   weather: { view: Weather, className: 'bg-gradient-to-b from-[#2456b3] to-[#57a0e0]' },
@@ -348,4 +424,6 @@ export const widgetViews: Record<WidgetId, { view: () => ReactNode; className: s
   music: { view: Music, className: '' },
   pinned: { view: Pinned, className: 'glass' },
   memo: { view: Memo, className: 'bg-[#fdfbf4]' },
+  prayer: { view: Prayer, className: 'bg-gradient-to-b from-[#0b3b36] to-[#14705c]' },
+  calendar: { view: Calendar, className: 'bg-white' },
 };

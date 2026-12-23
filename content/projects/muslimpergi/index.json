@@ -1,0 +1,27 @@
+{
+  "title": "MuslimPergi",
+  "category": "developer",
+  "name": {
+    "en": "MuslimPergi – Umrah & Hajj Travel Management",
+    "id": "MuslimPergi – Sistem Manajemen Travel Umrah & Haji"
+  },
+  "summary": {
+    "en": "A platform for travel agencies: package booking, payments and pilgrim data.",
+    "id": "Platform untuk biro travel: booking paket, pembayaran, dan data jamaah."
+  },
+  "cover": "/images/projects/muslimpergi.jpg",
+  "url": "https://muslimpergi.com/",
+  "tags": [
+    "Ruby on Rails",
+    "Vue.js",
+    "PostgreSQL",
+    "JavaScript",
+    "REST APIs"
+  ],
+  "featured": true,
+  "client": "MuslimPergi",
+  "period": "2024–now",
+  "date": "2024-02-01",
+  "work": "full-stack-developer-muslimpergi",
+  "workShows": "role"
+}
