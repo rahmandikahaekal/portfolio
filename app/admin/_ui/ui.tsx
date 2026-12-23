@@ -11,9 +11,8 @@ export const profileForm = `${keystatic}/singleton/profile`;
 export const form = (kind: string) => `${keystatic}/collection/${kind}`;
 const menu: [string, [string, string][]][] = [
   ['Konten', [['Blog', '/admin/posts'], ['Proyek', '/admin/projects']]],
-  ['Profil', [['Profil', profileForm], ['Pengalaman', '/admin/experience'], ['Skills', '/admin/skills']]],
+  ['Profil', [['Profil', '/admin/profile'], ['Pengalaman', '/admin/experience'], ['Skills', '/admin/skills']]],
 ];
-/** Alamat form Keystatic; di mode GitHub menyertakan branch. */
 const day = (d: string | null) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const button = 'inline-flex items-center rounded-xl px-3.5 py-2 text-[13px] font-semibold';
 export const primary = `${button} bg-gradient-to-r from-[#4f46e5] to-[#6d5ef8] text-white`;
@@ -195,6 +194,46 @@ export async function ProjectDetail({ slug }: { slug: string }) {
             <h2 className="mt-1 text-2xl font-bold">{project.name[lang] || '—'}</h2>
             <p className="mt-1 text-[#71758a]">{project.summary[lang]}</p>
             <div className="prose-md" dangerouslySetInnerHTML={{ __html: html((project.body[lang] as unknown as { node: Node }).node) }} />
+          </section>
+        ))}
+      </div>
+    </Shell>
+  );
+}
+
+export async function ProfileDetail() {
+  const profile = await reader.singletons.profile.read();
+  if (!profile) notFound();
+  const text = [['Peran / Jabatan', profile.role], ['Tagline', profile.tagline], ['Tentang saya', profile.about], ['Badge status', profile.badge]] as const;
+  return (
+    <Shell active="Profil" title="Profil" actions={<a href={profileForm} className={primary}>✎ Edit</a>}>
+      <div className="mx-auto max-w-3xl rounded-2xl border border-[#e6e9f4] bg-white p-6">
+        <div className="flex flex-wrap items-center gap-4">
+          <Cover src={profile.photo} className="h-24 w-24 rounded-2xl" />
+          <div>
+            <h2 className="text-2xl font-bold">{profile.name || '—'}</h2>
+            <p className="text-[#71758a]">{profile.location || '—'}</p>
+            <p className="mt-2"><Status on={profile.showBadge} yes="Badge tampil" no="Badge disembunyikan" /></p>
+          </div>
+        </div>
+        <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+          {[['Email', profile.email], ['Link CV / Resume', profile.resumeUrl]].map(([k, v]) => (
+            <div key={k} className="rounded-xl bg-[#f4f6fc] p-3"><dt className="text-xs text-[#71758a]">{k}</dt><dd className="break-all font-semibold">{v || '—'}</dd></div>
+          ))}
+        </dl>
+        <ul className="mt-4 space-y-1">
+          {profile.socials.map((s) => (
+            <li key={s.label}><span className="font-semibold">{s.label}</span>: {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="break-all text-[#4f46e5] underline">{s.url}</a> : '—'}</li>
+          ))}
+        </ul>
+        {(['id', 'en'] as const).map((lang) => (
+          <section key={lang} className="mt-6 border-t border-[#eef0f7] pt-4">
+            <p className="text-xs font-bold uppercase text-[#4f46e5]">{lang === 'id' ? 'Indonesia' : 'English'}</p>
+            <dl className="mt-2 space-y-3">
+              {text.map(([label, value]) => (
+                <div key={label}><dt className="text-xs text-[#71758a]">{label}</dt><dd>{value[lang] || '—'}</dd></div>
+              ))}
+            </dl>
           </section>
         ))}
       </div>

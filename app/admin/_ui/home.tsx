@@ -1,12 +1,12 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 import { reader } from '../../../lib/reader';
-import { profileForm, Shell } from './ui';
+import { Shell } from './ui';
 
 export async function Home() {
   const [posts, projects, experience, skills] = await Promise.all([reader.collections.posts.list(), reader.collections.projects.list(), reader.collections.experience.list(), reader.collections.skills.list()]);
   const groups: [string, [string, string, string, string, string][]][] = [
     ['Konten', [['Blog', `${posts.length} artikel`, '/admin/posts', '✎', '#e8590c'], ['Proyek', `${projects.length} proyek`, '/admin/projects', '▣', '#4f46e5']]],
-    ['Profil', [['Profil', 'Data diri', profileForm, '☺', '#0284c7'], ['Pengalaman', `${experience.length} posisi`, '/admin/experience', '◷', '#0d9488'], ['Skills', `${skills.length} skill`, '/admin/skills', '★', '#7c3aed']]],
+    ['Profil', [['Profil', 'Data diri', '/admin/profile', '☺', '#0284c7'], ['Pengalaman', `${experience.length} posisi`, '/admin/experience', '◷', '#0d9488'], ['Skills', `${skills.length} skill`, '/admin/skills', '★', '#7c3aed']]],
   ];
   return (
     <Shell active="Dashboard" title="Dashboard" actions={<a href="/" className="rounded-xl border border-[#d9def0] px-3.5 py-2 text-[13px] font-semibold text-[#4f46e5]">Lihat situs ↗</a>}>
