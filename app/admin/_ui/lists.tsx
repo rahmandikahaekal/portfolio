@@ -3,7 +3,7 @@
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { reader } from '../../../lib/reader';
-import { form, outline, primary, Shell, Tags } from './ui';
+import { outline, primary, Shell, Tags } from './ui';
 
 export type Kind = 'experience' | 'skills';
 const titles = { experience: 'Pengalaman', skills: 'Skills' };
@@ -56,13 +56,13 @@ export async function List({ kind }: { kind: Kind }) {
           <tr key={slug}>
             <td className={`${td} font-semibold`}>{entry.name || slug.replace(/(^|-)(\w)/g, (_, d, c) => (d ? ' ' : '') + c.toUpperCase())}</td>
             <td className={td}><Tags tags={[entry.group === 'video' ? 'Video' : 'Developer']} /></td>
-            <Action href={`${form(kind)}/item/${slug}`} label="✎ Edit" />
+            <Action href={`/admin/edit/skills/${slug}`} label="✎ Edit" />
           </tr>
         ))}
       </Table>
     );
   }
-  return <Shell active={titles[kind]} title={titles[kind]} actions={<a href={`${form(kind)}/create`} className={primary}>+ Tambah</a>}>{body}</Shell>;
+  return <Shell active={titles[kind]} title={titles[kind]} actions={<a href={`/admin/new/${kind}`} className={primary}>+ Tambah</a>}>{body}</Shell>;
 }
 
 const Text = ({ children }: { children: string }) => <p className="mt-2 whitespace-pre-line leading-6 text-[#4b5068]">{children}</p>;
@@ -95,7 +95,7 @@ export async function Detail({ kind, slug }: { kind: 'experience'; slug: string 
       </>
   );
   return (
-    <Shell active={titles[kind]} title={`Detail ${titles[kind].toLowerCase()}`} actions={<><a href={root} className={outline}>← Kembali</a><a href={`${form(kind)}/item/${slug}`} className={primary}>✎ Edit</a></>}>
+    <Shell active={titles[kind]} title={`Detail ${titles[kind].toLowerCase()}`} actions={<><a href={root} className={outline}>← Kembali</a><a href={`/admin/edit/${kind}/${slug}`} className={primary}>✎ Edit</a></>}>
       <div className={`${card} mx-auto max-w-3xl p-6`}>{body}</div>
     </Shell>
   );

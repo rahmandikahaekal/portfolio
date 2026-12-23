@@ -1,15 +1,20 @@
 /* Baca/tulis file konten untuk form di /admin.
    Lokal: langsung ke disk. Mode GitHub: satu commit ke main memakai env GITHUB_CONTENT_TOKEN. */
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export const isGithub = process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github';
 const API = 'https://api.github.com/repos/rahmandikahaekal/portfolio';
 
 export class SaveError extends Error {}
-export const hash = (text: string) => createHash('sha256').update(text).digest('hex');
+export const hash = (text: string | null) => (text === null ? '' : createHash('sha256').update(text).digest('hex'));
 const stale = () => new SaveError('Isi sudah berubah sejak form ini dibuka. Muat ulang halaman, lalu ulangi.');
+const local = (file: string) => path.join(/*turbopackIgnore: true*/ process.cwd(), file);
+const missing = (e: unknown) => {
+  if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
+  throw e;
+};
 
 async function github(url: string, init: { method?: string; body?: unknown; raw?: boolean } = {}) {
   const token = process.env.GITHUB_CONTENT_TOKEN;
@@ -22,30 +27,57 @@ async function github(url: string, init: { method?: string; body?: unknown; raw?
   });
   if (res.status === 401 || res.status === 403) throw new SaveError('GitHub menolak token. Cek masa berlaku dan izin Contents: Read and write.');
   if (res.status === 422 && init.method === 'PATCH') throw stale();
+  if (res.status === 404 && !init.method) return null;
   if (!res.ok) throw new SaveError(`GitHub menjawab ${res.status}. Coba lagi.`);
   return init.raw ? res.text() : res.json();
 }
 
-/** Isi terbaru; di mode GitHub diambil dari repo, bukan dari file hasil build yang bisa tertinggal. */
-export async function readContent(file: string, ref = 'main'): Promise<string> {
-  return isGithub ? github(`/contents/${file}?ref=${ref}`, { raw: true }) : readFile(path.join(/*turbopackIgnore: true*/ process.cwd(), file), 'utf8');
+/** Isi terbaru (null kalau tidak ada); di mode GitHub diambil dari repo, bukan dari hasil build yang bisa tertinggal. */
+export async function readContent(file: string, ref = 'main'): Promise<string | null> {
+  return isGithub ? github(`/contents/${file}?ref=${ref}`, { raw: true }) : readFile(local(file), 'utf8').catch(missing);
 }
 
-/** `data: null` menghapus file. `base` = hash isi saat form dibuka, supaya perubahan lain tidak tertimpa. */
-export async function saveContent(files: { path: string; data: Buffer | null }[], message: string, base: { path: string; hash: string }) {
+/** Semua file langsung di dalam satu folder. */
+export async function listFiles(dir: string): Promise<string[]> {
+  if (isGithub) {
+    const entries: { type: string; path: string }[] = (await github(`/contents/${dir}?ref=main`)) ?? [];
+    return entries.filter((e) => e.type === 'file').map((e) => e.path);
+  }
+  const entries = (await readdir(local(dir), { withFileTypes: true }).catch(missing)) ?? [];
+  return entries.filter((e) => e.isFile()).map((e) => `${dir}/${e.name}`);
+}
+
+/** Nama subfolder di dalam satu folder. */
+export async function listDirs(dir: string): Promise<string[]> {
+  if (isGithub) {
+    const entries: { type: string; name: string }[] = (await github(`/contents/${dir}?ref=main`)) ?? [];
+    return entries.filter((e) => e.type === 'dir').map((e) => e.name);
+  }
+  const entries = (await readdir(local(dir), { withFileTypes: true }).catch(missing)) ?? [];
+  return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+}
+
+/** `data: null` menghapus file. `base` = hash isi saat form dibuka ('' = belum ada), supaya perubahan lain tidak tertimpa. */
+export async function saveContent(files: { path: string; data: Buffer | null }[], message: string, base: { path: string; hash: string }[]) {
+  const unchanged = async (ref?: string) => {
+    for (const b of base) if (hash(await readContent(b.path, ref)) !== b.hash) throw stale();
+  };
   if (!isGithub) {
-    if (hash(await readContent(base.path)) !== base.hash) throw stale();
+    await unchanged();
     for (const f of files) {
-      const full = path.join(/*turbopackIgnore: true*/ process.cwd(), f.path);
       if (f.data) {
-        await mkdir(path.dirname(full), { recursive: true });
-        await writeFile(full, f.data);
-      } else await rm(full, { force: true });
+        await mkdir(path.dirname(local(f.path)), { recursive: true });
+        await writeFile(local(f.path), f.data);
+      } else {
+        await rm(local(f.path), { force: true });
+        // buang folder yang jadi kosong
+        for (let dir = path.dirname(f.path); dir.split('/').length > 2; dir = path.dirname(dir)) if (!(await rmdir(local(dir)).then(() => true, () => false))) break;
+      }
     }
     return;
   }
   const head: string = (await github('/git/ref/heads/main')).object.sha;
-  if (hash(await readContent(base.path, head)) !== base.hash) throw stale();
+  await unchanged(head);
   const tree = [];
   for (const f of files) {
     const sha = f.data ? (await github('/git/blobs', { method: 'POST', body: { content: f.data.toString('base64'), encoding: 'base64' } })).sha : null;

@@ -1,13 +1,11 @@
-/* Halaman Blog dan Proyek di /admin: daftar dan detail. Tambah dan edit lewat form Keystatic. */
+/* Halaman Blog dan Proyek di /admin: daftar dan detail. Tambah dan edit di ./editor. */
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages */
 import Markdoc, { type Node } from '@markdoc/markdoc';
 import { notFound } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { reader } from '../../../lib/reader';
+import { Saved } from './saved';
 
-// Di mode GitHub, Keystatic menampilkan "Not found" kalau alamatnya tanpa branch.
-const keystatic = `/keystatic${process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github' ? '/branch/main' : ''}`;
-export const form = (kind: string) => `${keystatic}/collection/${kind}`;
 const menu: [string, [string, string][]][] = [
   ['Konten', [['Blog', '/admin/posts'], ['Proyek', '/admin/projects']]],
   ['Profil', [['Profil', '/admin/profile'], ['Pengalaman', '/admin/experience'], ['Skills', '/admin/skills']]],
@@ -16,6 +14,13 @@ const day = (d: string | null) => (d ? new Date(`${d}T00:00:00`).toLocaleDateStr
 const button = 'inline-flex items-center rounded-xl px-3.5 py-2 text-[13px] font-semibold';
 export const primary = `${button} bg-gradient-to-r from-[#4f46e5] to-[#6d5ef8] text-white`;
 export const outline = `${button} border border-[#d9def0] bg-white text-[#4f46e5] hover:bg-[#eef1ff]`;
+
+/** Pesan setelah simpan atau hapus; di mode GitHub daftar baru berubah setelah build. */
+export const Notice = () => (
+  <Suspense>
+    <Saved delayed={process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github'} />
+  </Suspense>
+);
 
 export function Shell({ active = 'Blog', title, actions, children }: { active?: string; title: string; actions: ReactNode; children: ReactNode }) {
   return (
@@ -45,7 +50,7 @@ export function Shell({ active = 'Blog', title, actions, children }: { active?: 
           <h1 className="text-lg font-bold">{title}</h1>
           <div className="flex gap-2">{actions}</div>
         </header>
-        <main className="p-5 md:p-8">{children}</main>
+        <main className="p-5 md:p-8"><Notice />{children}</main>
       </div>
     </div>
   );
@@ -66,7 +71,7 @@ export async function PostList() {
   const published = posts.filter((p) => p.entry.published).length;
   const root = '/admin/posts';
   return (
-    <Shell title="Blog" actions={<a href={`${form(root.slice(7))}/create`} className={primary}>+ Tulis artikel</a>}>
+    <Shell title="Blog" actions={<a href="/admin/new/posts" className={primary}>+ Tulis artikel</a>}>
       <div className="grid gap-4 sm:grid-cols-3">
         {[['Total artikel', posts.length, '#4f46e5'], ['Terbit', published, '#15803d'], ['Draf', posts.length - published, '#b45309']].map(([label, n, color]) => (
           <div key={label} className="rounded-2xl border border-[#e6e9f4] bg-white p-4">
@@ -107,7 +112,7 @@ export async function PostDetail({ slug }: { slug: string }) {
   return (
     <Shell
       title="Detail artikel"
-      actions={<><a href={root} className={outline}>← Kembali</a><a href={`${form(root.slice(7))}/item/${slug}`} className={primary}>✎ Edit</a></>}
+      actions={<><a href={root} className={outline}>← Kembali</a><a href={`/admin/edit/posts/${slug}`} className={primary}>✎ Edit</a></>}
     >
       <div className="mx-auto max-w-3xl rounded-2xl border border-[#e6e9f4] bg-white p-6">
         <Cover src={post.cover} className="aspect-[16/7] w-full rounded-xl" />
@@ -131,7 +136,7 @@ export async function ProjectList() {
   const live = projects.filter((p) => p.entry.url).length;
   const root = '/admin/projects';
   return (
-    <Shell active="Proyek" title="Proyek" actions={<a href={`${form(root.slice(7))}/create`} className={primary}>+ Tambah proyek</a>}>
+    <Shell active="Proyek" title="Proyek" actions={<a href="/admin/new/projects" className={primary}>+ Tambah proyek</a>}>
       <div className="grid gap-4 sm:grid-cols-3">
         {[['Total proyek', projects.length, '#4f46e5'], ['Tampil di beranda', featured, '#15803d'], ['Punya link publik', live, '#0284c7']].map(([label, n, color]) => (
           <div key={label} className="rounded-2xl border border-[#e6e9f4] bg-white p-4">
@@ -175,7 +180,7 @@ export async function ProjectDetail({ slug }: { slug: string }) {
     <Shell
       active="Proyek"
       title="Detail proyek"
-      actions={<><a href={root} className={outline}>← Kembali</a><a href={`${form(root.slice(7))}/item/${slug}`} className={primary}>✎ Edit</a></>}
+      actions={<><a href={root} className={outline}>← Kembali</a><a href={`/admin/edit/projects/${slug}`} className={primary}>✎ Edit</a></>}
     >
       <div className="mx-auto max-w-3xl rounded-2xl border border-[#e6e9f4] bg-white p-6">
         <Cover src={project.cover} className="w-full rounded-xl" />
@@ -200,13 +205,12 @@ export async function ProjectDetail({ slug }: { slug: string }) {
   );
 }
 
-export async function ProfileDetail({ saved = false }: { saved?: boolean }) {
+export async function ProfileDetail() {
   const profile = await reader.singletons.profile.read();
   if (!profile) notFound();
   const text = [['Peran / Jabatan', profile.role], ['Tagline', profile.tagline], ['Tentang saya', profile.about], ['Badge status', profile.badge]] as const;
   return (
     <Shell active="Profil" title="Profil" actions={<a href="/admin/profile/edit" className={primary}>✎ Edit</a>}>
-      {saved && <p role="status" className="mx-auto mb-4 max-w-3xl rounded-xl bg-[#dcfce7] px-4 py-3 text-[#15803d]">{process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github' ? 'Tersimpan. Halaman ini dan situs ikut berubah setelah Netlify selesai build (sekitar 1–2 menit).' : 'Tersimpan.'}</p>}
       <div className="mx-auto max-w-3xl rounded-2xl border border-[#e6e9f4] bg-white p-6">
         <div className="flex flex-wrap items-center gap-4">
           <Cover src={profile.photo} className="h-24 w-24 rounded-2xl" />
