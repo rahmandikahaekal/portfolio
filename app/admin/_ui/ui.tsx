@@ -5,12 +5,15 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { reader } from '../../../lib/reader';
 
+// Di mode GitHub, Keystatic menampilkan "Not found" kalau alamatnya tanpa branch.
+const keystatic = `/keystatic${process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github' ? '/branch/main' : ''}`;
+export const profileForm = `${keystatic}/singleton/profile`;
+export const form = (kind: string) => `${keystatic}/collection/${kind}`;
 const menu: [string, [string, string][]][] = [
   ['Konten', [['Blog', '/admin/posts'], ['Proyek', '/admin/projects']]],
-  ['Profil', [['Profil', '/keystatic/singleton/profile'], ['Pengalaman', '/admin/experience'], ['Skills', '/admin/skills']]],
+  ['Profil', [['Profil', profileForm], ['Pengalaman', '/admin/experience'], ['Skills', '/admin/skills']]],
 ];
 /** Alamat form Keystatic; di mode GitHub menyertakan branch. */
-export const form = (kind: string) => `/keystatic${process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github' ? '/branch/main' : ''}/collection/${kind}`;
 const day = (d: string | null) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const button = 'inline-flex items-center rounded-xl px-3.5 py-2 text-[13px] font-semibold';
 export const primary = `${button} bg-gradient-to-r from-[#4f46e5] to-[#6d5ef8] text-white`;
