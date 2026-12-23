@@ -7,7 +7,6 @@ import { reader } from '../../../lib/reader';
 
 // Di mode GitHub, Keystatic menampilkan "Not found" kalau alamatnya tanpa branch.
 const keystatic = `/keystatic${process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github' ? '/branch/main' : ''}`;
-export const profileForm = `${keystatic}/singleton/profile`;
 export const form = (kind: string) => `${keystatic}/collection/${kind}`;
 const menu: [string, [string, string][]][] = [
   ['Konten', [['Blog', '/admin/posts'], ['Proyek', '/admin/projects']]],
@@ -201,12 +200,13 @@ export async function ProjectDetail({ slug }: { slug: string }) {
   );
 }
 
-export async function ProfileDetail() {
+export async function ProfileDetail({ saved = false }: { saved?: boolean }) {
   const profile = await reader.singletons.profile.read();
   if (!profile) notFound();
   const text = [['Peran / Jabatan', profile.role], ['Tagline', profile.tagline], ['Tentang saya', profile.about], ['Badge status', profile.badge]] as const;
   return (
-    <Shell active="Profil" title="Profil" actions={<a href={profileForm} className={primary}>✎ Edit</a>}>
+    <Shell active="Profil" title="Profil" actions={<a href="/admin/profile/edit" className={primary}>✎ Edit</a>}>
+      {saved && <p role="status" className="mx-auto mb-4 max-w-3xl rounded-xl bg-[#dcfce7] px-4 py-3 text-[#15803d]">{process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github' ? 'Tersimpan. Halaman ini dan situs ikut berubah setelah Netlify selesai build (sekitar 1–2 menit).' : 'Tersimpan.'}</p>}
       <div className="mx-auto max-w-3xl rounded-2xl border border-[#e6e9f4] bg-white p-6">
         <div className="flex flex-wrap items-center gap-4">
           <Cover src={profile.photo} className="h-24 w-24 rounded-2xl" />

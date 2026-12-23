@@ -21,6 +21,8 @@ Situs di-host di Netlify (project `rahmandika-portfolio`) dan terhubung ke branc
 ## Password dashboard
 `/admin` dan `/keystatic` dikunci dengan env var `ADMIN_PASSWORD` (lokal: di `.env`, produksi: Netlify → Environment variables). Tanpa variabel itu dashboard terkunci. Pakai password yang panjang dan unik.
 
+Form **Profil** ada di `/admin/profile/edit` (tanpa login GitHub). Di produksi butuh env var `GITHUB_CONTENT_TOKEN`: fine-grained token khusus repo ini dengan izin *Contents: Read and write*.
+
 ## Dashboard di produksi (edit dari browser, tanpa laptop)
 1. Deploy ke Vercel (import repo ini).
 2. Set env var `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`.
